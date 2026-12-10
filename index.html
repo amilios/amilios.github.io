@@ -407,10 +407,11 @@ const front = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, 0.15), new THREE.
   }),
 }));
 front.position.set(0, FOOT + 0.095, FRONT + 0.0008); computer.add(front);
-// polaroid of me, taped between the speaker vents and the drive
+// polaroid of me, taped between the speaker vents and the drive (tap it to zoom in)
+const PW = 0.05, PH = 0.06;
+let photo;
 {
-  const PW = 0.05, PH = 0.06;
-  const tex = canvasTex(500, 600, (g, w, h) => {
+  const tex = canvasTex(1000, 1200, (g, w, h) => {
     g.fillStyle = '#f7f5ee'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#2b2b2b'; g.fillRect(w * 0.08, w * 0.08, w * 0.84, w * 0.84);
   });
@@ -423,7 +424,7 @@ front.position.set(0, FOOT + 0.095, FRONT + 0.0008); computer.add(front);
     tex.needsUpdate = true;
   };
   img.src = 'profile.jpg';
-  const photo = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+  photo = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
   photo.position.set(-0.019, FOOT + 0.083, FRONT + 0.0012); photo.rotation.z = 0.07;
   photo.castShadow = true; computer.add(photo);
   const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.009), new THREE.MeshStandardMaterial({ color: '#efe6c4', transparent: true, opacity: 0.72, roughness: 0.4 }));
@@ -561,6 +562,10 @@ function computeViews() {
   // reading view: almost straight on, the screen (plus a sliver of bezel) filling the window
   const scrPts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => new THREE.Vector3(sx * (SZW + 0.012), SCR.y + sy * (SZ + 0.012), SZZ));
   views.screen = fitView(scrPts, new THREE.Vector3(0.1, 0.07, 1), tall ? 0.0 : 0.07);
+  // photo view: straight on, the polaroid (and its tape) filling most of the window
+  computer.updateMatrixWorld(true);
+  const phPts = [[-1, -1], [1, -1], [-1, 1], [1, 1.25]].map(([sx, sy]) => photo.localToWorld(new THREE.Vector3(sx * PW / 2, sy * PH / 2, 0)));
+  views.photo = fitView(phPts, new THREE.Vector3(-0.08, 0.1, 1), tall ? 0.2 : 0.3);
   // lay the HTML screen out at the size it appears in the reading view, so text is crisp there
   fitCam.position.copy(views.screen.pos); fitCam.lookAt(views.screen.target); fitCam.updateMatrixWorld();
   const P = corners3d.map(c => project(c, fitCam));             // same bounding box placeScreen() uses
@@ -582,7 +587,7 @@ function frame() {
 let loaded = null, busy = false; frame(); addEventListener('resize', frame);
 function goView(name, ms = 800) {
   view = name;
-  document.body.classList.toggle('zoomed', name === 'screen');
+  document.body.classList.toggle('zoomed', name !== 'desk');
   const p0 = cam.pos.clone(), t0 = cam.target.clone(), { pos, target } = views[name];
   camMoving = true;
   return tween(ms, t => { const k = ease.inOut(t); cam.pos.lerpVectors(p0, pos, k); cam.target.lerpVectors(t0, target, k); }).then(() => { camMoving = false; });
@@ -635,7 +640,25 @@ async function readDisk(d) {
 
 // ---------------- reading view: zoom in; on phones the screen then takes over ----------------
 const bar = document.getElementById('bar'), backdrop = document.getElementById('backdrop');
-document.getElementById('bar-eject').addEventListener('click', () => eject());
+const barBtn = document.getElementById('bar-eject');
+barBtn.addEventListener('click', () => view === 'photo' ? leavePhoto() : eject());
+async function showPhoto() {
+  if (busy || loaded || view !== 'desk') return;
+  busy = true;
+  document.getElementById('bar-label').textContent = 'me.jpg';
+  barBtn.textContent = '← back';
+  await goView('photo', 750);
+  bar.classList.add('on');
+  busy = false;
+}
+async function leavePhoto() {
+  if (busy || view !== 'photo') return;
+  busy = true;
+  bar.classList.remove('on');
+  await goView('desk', 650);
+  barBtn.textContent = '⏏ eject';
+  busy = false;
+}
 async function enterReader(d) {
   document.getElementById('bar-label').textContent = d.label + '.dsk';
   await goView('screen', 850);
@@ -746,6 +769,8 @@ const canvas = renderer.domElement;
 let drag = null;
 canvas.addEventListener('pointerdown', e => {
   if (busy) return;
+  if (view === 'photo') { leavePhoto(); return; }
+  if (!loaded && pick(e, [photo])) { showPhoto(); return; }
   if (pick(e, [ejectBtn, slotMesh, flap])) { eject(); return; }
   const hit = pick(e, disks.filter(m => m !== loaded && m.visible));
   if (!hit) return;
@@ -754,7 +779,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (!drag) {
-    canvas.style.cursor = (!busy && pick(e, [...disks, ejectBtn, slotMesh])) ? 'pointer' : 'default';
+    canvas.style.cursor = view === 'photo' ? 'zoom-out' : (!busy && !loaded && pick(e, [photo])) ? 'zoom-in' : (!busy && pick(e, [...disks, ejectBtn, slotMesh])) ? 'pointer' : 'default';
     return;
   }
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
@@ -784,6 +809,7 @@ canvas.addEventListener('pointerup', e => {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const m = disks.find(x => x.userData.d.key === e.key);
+  if (view === 'photo') { if (e.key === 'Escape') leavePhoto(); return; }
   if (m) insert(m);
   if (e.key === 'Escape') eject();
 });
@@ -808,7 +834,7 @@ renderer.setAnimationLoop(now => {
 });
 
 idleScreen();
-window.__floppy = { diskBoxes: () => disks.map(m => ({ id: m.userData.d.id, box: new THREE.Box3().setFromObject(m) })), slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
+window.__floppy = { showPhoto, leavePhoto, diskBoxes: () => disks.map(m => ({ id: m.userData.d.id, box: new THREE.Box3().setFromObject(m) })), slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
 const deep = disks.find(m => '#' + m.userData.d.id === location.hash);
 if (deep) setTimeout(() => insert(deep), 500);
 </script>
