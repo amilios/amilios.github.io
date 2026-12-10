@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script>document.documentElement.classList.add('js');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aristides Milios — ML Ph.D. Student at Mila / Université de Montréal</title>
 <meta name="description" content="Aristides Milios is a machine learning Ph.D. student at Mila and Université de Montréal, supervised by Chris Pal. His research focuses on making large language models more reliable: hallucination reduction, uncertainty quantification, and learning to abstain." />
 <meta name="author" content="Aristides Milios" />
@@ -43,497 +42,93 @@
   ]
 }
 </script>
+<script>document.documentElement.classList.add('js');</script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
 <style>
-  :root {
-    --phosphor: #00ff7f;
-    --case-hi: #e6e1d3;
-    --case: #cfc9b8;
-    --case-lo: #aea794;
-  }
-  ::selection { background: var(--phosphor); color: #000; text-shadow: none; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    height: 100vh;
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2a1c12; overflow: hidden; }
+  #gl, #css { position: fixed; inset: 0; }
+
+  #gl canvas { display: block; touch-action: none; }
+  #css { pointer-events: none; }
+
+  /* the computer's screen: real HTML placed on the 3D screen */
+  .screen {
+    width: 480px; height: 360px;     /* set from JS: the size the screen appears at when zoomed in */
+    container-type: size;
+    pointer-events: auto;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: var(--phosphor);
-    font-family: monospace;
-    /* dim room, lit a little by the screen */
+    border-radius: 22px / 16px;
+    background: radial-gradient(ellipse at 50% 45%, #f2f5ee 0%, #dfe5db 70%, #b4bbb0 100%);
+    box-shadow: inset 0 0 26px rgba(0,0,0,0.5), inset 0 0 4px rgba(0,0,0,0.7);
+    font: 15px/1.45 Menlo, Monaco, "Courier New", monospace;
+    color: #141414;
+  }
+  .zoomed .screen::after, .screen.reader::after { background: linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 26%); }
+  .screen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     background:
-      radial-gradient(ellipse 60% 50% at 50% 42%, rgba(0,255,127,0.07), transparent 70%),
-      radial-gradient(ellipse at 50% 35%, #1c1f1d 0%, #0b0c0b 55%, #050505 100%);
+      linear-gradient(155deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 30%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 3px);
   }
+  /* idle / loading messages scale with the screen so they read from the desk view too */
+  .screen-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; letter-spacing: 0.2cqw; padding: 5cqw; font-size: 3.6cqw; }
+  .screen-msg .big { font-size: 6.4cqw; font-weight: 700; letter-spacing: 1cqw; }
+  .screen-msg .hint { font-size: 3.4cqw; opacity: 0.7; max-width: 80cqw; }
+  .reading { width: 48cqw; height: 4cqh; border: 2px solid #141414; padding: 2px; }
+  .reading i { display: block; height: 100%; width: 0; background: #141414; }
+  .win { position: absolute; inset: 12px; display: flex; flex-direction: column; border: 2px solid #141414; background: #f5f7f1; box-shadow: 4px 4px 0 rgba(0,0,0,0.25); animation: winopen 0.22s steps(4); }
+  @keyframes winopen { from { transform: scale(0.2); opacity: 0.4; } }
+  .win-title { flex-shrink: 0; display: flex; justify-content: space-between; padding: 3px 10px; background: #141414; color: #f5f7f1; font-weight: 700; font-size: 13px; letter-spacing: 1px; }
+  .win-body { flex: 1; overflow-y: auto; padding: 10px 14px 18px; scrollbar-width: thin; scrollbar-color: #141414 #dfe3d9; }
+  .win-body h2 { margin: 12px 0 8px; padding: 0 5px; display: inline-block; font-size: 15px; letter-spacing: 1px; background: #141414; color: #f5f7f1; }
+  .win-body h2:first-child { margin-top: 0; }
+  .win-body p, .win-body ul { margin: 0 0 10px; }
+  .win-body ul { padding-left: 18px; }
+  .win-body li { margin-bottom: 5px; }
+  .win-body a { color: #141414; }
+  .win-body .term-only, .win-body [data-terminal-only] { display: none; }
+  .win-body .btn { display: inline-block; margin-top: 10px; padding: 5px 12px; border: 2px solid #141414; border-radius: 6px; background: #f5f7f1; color: #141414; text-decoration: none; font-weight: 700; box-shadow: 2px 2px 0 #141414; }
 
-  /* ================= CRT HARDWARE ================= */
-  .crt {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: min(94vw, 980px);
-    height: min(84vh, 780px);
-    padding: 26px 26px 0;
-    box-sizing: border-box;
-    border-radius: 36px 36px 26px 26px;
-    background:
-      radial-gradient(ellipse 75% 65% at 50% 38%, rgba(255,255,255,0.16), transparent 70%),
-      linear-gradient(to right, rgba(0,0,0,0.10), transparent 12%, transparent 88%, rgba(0,0,0,0.12)),
-      linear-gradient(165deg, var(--case-hi) 0%, var(--case) 45%, var(--case-lo) 100%);
-    box-shadow:
-      inset 0 3px 2px rgba(255,255,255,0.75),
-      inset 0 -8px 14px rgba(0,0,0,0.28),
-      inset 8px 0 14px rgba(255,255,255,0.18),
-      inset -8px 0 14px rgba(0,0,0,0.16),
-      0 2px 0 #8d8676,
-      0 40px 80px rgba(0,0,0,0.75),
-      0 0 140px rgba(0,255,127,0.06);
+  /* phones: once a disk is loaded the screen takes over the display */
+  .backdrop { position: fixed; inset: 0; background: rgba(10,6,3,0.75); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .backdrop.on { opacity: 1; }
+  .screen.reader { position: fixed !important; width: auto !important; height: auto !important; left: 8px; top: 8px; right: 8px; bottom: 62px; transform: none !important; border-radius: 18px; }
+  .bar {
+    position: fixed; left: 50%; bottom: 12px; transform: translate(-50%, 12px);
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 8px 6px 14px; border-radius: 10px;
+    background: rgba(20,14,9,0.82); color: #e8e1cf; font: 13px/1 Menlo, monospace;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
   }
-  /* sloped bezel walls: mitred borders shaded per side (lit from above) */
-  .crt-recess {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    border: 18px solid;
-    border-color: #857f6f #aaa38f #dcd6c6 #a09985;
-    border-radius: 28px;
-    background: conic-gradient(from -45deg, #857f6f 0 25%, #aaa38f 25% 50%, #dcd6c6 50% 75%, #a09985 75% 100%);
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.25), 0 1px 0 2px rgba(255,255,255,0.35);
-  }
-  /* the tube */
-  .crt-bevel {
-    position: absolute;
-    z-index: 0;
-    pointer-events: none;
-    display: none;
-  }
-  .crt-recess.sloped { border-color: transparent; background: transparent; }
-  .crt-recess.sloped .crt-bevel { display: block; }
-  .crt-screen {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    overflow: hidden;
-    border-radius: 22px / 26px;
-    background: radial-gradient(ellipse at 50% 45%, #0a2216 0%, #05140b 55%, #010503 100%);
-    box-shadow: 0 0 0 2px #000;
-  }
-  /* glass: scanlines, vignette, reflection, flicker, rolling refresh band */
-  .crt-glass {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-      radial-gradient(ellipse 55% 35% at 28% 12%, rgba(255,255,255,0.075), transparent 70%),
-      radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0.5) 100%),
-      repeating-linear-gradient(to bottom,
-        rgba(0,255,127,0.05) 0, rgba(0,255,127,0.05) 1px,
-        rgba(0,0,0,0.16) 1px, rgba(0,0,0,0.16) 2px,
-        transparent 2px, transparent 3px);
-    box-shadow:
-      inset 0 0 40px rgba(0,0,0,0.45),
-      inset 0 0 6px rgba(0,0,0,0.9),
-      inset 0 2px 1px rgba(255,255,255,0.08);
-    animation: flicker 7s infinite;
-  }
-  .crt-glass::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -140px;
-    height: 140px;
-    background: linear-gradient(to bottom, transparent, rgba(0,255,127,0.045), transparent);
-    animation: roll 8s linear infinite;
-  }
-  .crt-chin {
-    flex-shrink: 0;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 22px;
-  }
-  .crt-badge {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 700;
-    font-size: 0.8rem;
-    letter-spacing: 3px;
-    color: #77715f;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.65), 0 -1px 0 rgba(0,0,0,0.15);
-  }
-  .crt-badge small { font-weight: 400; letter-spacing: 2px; margin-left: 0.6rem; font-size: 0.65rem; }
-  .crt-vents {
-    width: 150px;
-    height: 14px;
-    border-radius: 3px;
-    background: repeating-linear-gradient(90deg, #8a8473 0 3px, transparent 3px 7px);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
-    opacity: 0.7;
-  }
-  .crt-controls { display: flex; align-items: center; gap: 14px; }
-  .crt-knob {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #efeadd, #a7a08d 70%);
-    box-shadow: 0 2px 3px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.2);
-  }
-  .crt-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #5dffa6;
-    box-shadow: 0 0 4px #39ff88, 0 0 10px rgba(57,255,136,0.7), inset 0 -1px 1px rgba(0,0,0,0.3);
-  }
-  .crt-stand {
-    width: min(34vw, 340px);
-    height: min(4vh, 34px);
-    background: linear-gradient(to bottom, #8e8775, #b3ac99 40%, #9d9683);
-    clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
-    filter: drop-shadow(0 18px 18px rgba(0,0,0,0.7));
-  }
-  @keyframes flicker {
-    0%, 100% { opacity: 1; }
-    47% { opacity: 1; }
-    48% { opacity: 0.86; }
-    49% { opacity: 1; }
-    76% { opacity: 0.95; }
-    77% { opacity: 1; }
-  }
-  @keyframes roll { to { transform: translateY(1100px); } }
-  @media (prefers-reduced-motion: reduce) {
-    .crt-glass, .crt-glass::after { animation: none; }
-  }
+  .bar.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .bar button { padding: 8px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; background: #e4dcc5; color: #2a2116; font: 700 13px/1 Menlo, monospace; cursor: pointer; }
+  .zoomed .help { opacity: 0; }
+  .ui { position: fixed; bottom: 14px; font: 12px/1.4 Menlo, monospace; color: rgba(255,240,210,0.65); }
+  .help { left: 16px; }
+  .sound { right: 16px; padding: 6px 10px; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; background: rgba(0,0,0,0.35); color: #e8e1cf; cursor: pointer; }
+  @media (max-width: 700px) { .help { display: none; } .zoomed .sound { display: none; } }
 
-  /* curved glass: the whole picture is bent by an SVG displacement filter (built in JS) */
-  .warp {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-  }
-  .warp.on { filter: url(#crt-warp); }
-  /* shadow where the curved glass meets the bezel (path built in JS) */
-  .crt-edge { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; display: none; }
-  .crt-screen.curved .crt-edge { display: block; }
-  .crt-edge path { fill: none; stroke: #000; stroke-width: 14; opacity: 0.85; }
-  .crt-edge path.lip { stroke: rgba(255,255,255,0.10); stroke-width: 2; opacity: 1; }
-  .crt-knob { border: none; padding: 0; cursor: pointer; }
-  .crt-knob:focus-visible { outline: 2px solid #3a7; outline-offset: 2px; }
-
-  /* ================= SCREEN CONTENTS ================= */
-  .terminal-container {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 1.25rem 1.5rem;
-    overflow-y: auto;
-    text-shadow: 0 0 3px rgba(0,255,127,0.75);
-    animation: monitor-on 0.8s ease-out;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0,255,127,0.5) transparent;
-  }
-
-  /* Window title bar (the page's <h1>) */
-  .title-bar {
-    position: sticky;
-    top: -1.25rem;
-    z-index: 2;
-    flex-shrink: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.75rem;
-    margin: -1.25rem -1.5rem 0.75rem;
-    padding: 0.45rem 6rem 0.45rem 1.5rem;
-    background-color: #0a3a20;
-    border-bottom: 1px solid var(--phosphor);
-    box-shadow: 0 2px 10px rgba(0,255,127,0.15);
-    font-size: 0.85rem;
-    font-weight: normal;
-    letter-spacing: 1px;
-    text-transform: lowercase;
-  }
-  .title-name { font-weight: bold; text-shadow: 0 0 3px rgba(0,255,127,0.9), 0 0 12px rgba(0,255,127,0.5); }
-  .title-sub { opacity: 0.8; }
-
-  .terminal-content {
-    flex: 1;
-    min-height: 0;          /* output scrolls on its own; the menu stays put */
-    overflow-y: auto;
-    line-height: 1.25;
-    scroll-behavior: auto;
-    contain: content;       /* typing only re-lays-out this box */
-    padding-bottom: 1.25em; /* lets the last line scroll fully into view on the line grid */
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0,255,127,0.5) transparent;
-  }
-  .polaroid {
-    position: absolute;
-    top: 8px;
-    right: 16px;
-    width: 104px;
-    padding: 7px;
-    background: white;
-    box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
-    transform: rotate(5deg);
-    z-index: 1000;
-  }
-  .polaroid img {
-    width: 100%;
-    display: block;
-  }
-  .tape-top-left, .tape-bottom-right {
-    position: absolute;
-    width: 50px;
-    height: 20px;
-    background: rgba(255,255,200,0.8);
-    z-index: 1001;
-  }
-  .tape-top-left { top: -10px; left: -10px; transform: rotate(-20deg); }
-  .tape-bottom-right { bottom: -10px; right: -10px; transform: rotate(20deg); }
-
-  .photo-gutter { float: right; width: 0; height: 0; } /* sized in JS to the photo's overlap */
-  .output-line { white-space: pre-wrap; margin: 0.25rem 0; }
-  .prompt-line { display: flex; align-items: center; margin: 0; }
-  /* JS terminal: every row sits on one line grid (1.25em) so scrolling never cuts a line in half */
-  html.js .terminal-content .output-line { margin: 0; }
-  html.js .terminal-content .prompt-line { height: 1.25em; margin-top: 1.25em; }
-  .prompt { margin-right: 0.5rem; }
-  .input-wrap { position: relative; flex: 1; min-width: 0; }
-  .input {
-    display: block;
-    width: 100%;
-    padding: 0;
-    outline: none;
-    border: none;
-    background: transparent;
-    color: var(--phosphor);
-    font-family: monospace;
-    font-size: 1rem;
-    caret-color: transparent; /* the block .cursor is drawn instead */
-    text-shadow: inherit;
-  }
-  .caret-measure {
-    position: absolute;
-    visibility: hidden;
-    white-space: pre;
-    font-family: monospace;
-    font-size: 1rem;
-  }
-  /* one-line function-key menu, like an old TUI */
-  .fkeys {
-    flex-shrink: 0;
-    margin-top: auto !important; /* leftover part-line of space goes above the menu */
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 1.1rem;
-    /* solid bar, stretched to the screen's edges, drawn above the scrolling text */
-    position: relative;
-    z-index: 3;
-    margin: 0 -1.5rem -1.25rem;
-    padding: 0.6rem 1.5rem 1.25rem;
-    background-color: #03100a;
-    border-top: 1px solid var(--phosphor);
-    box-shadow: 0 -2px 10px rgba(0,255,127,0.12);
-  }
-  .fkeys a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6ch;
-    padding: 1px 6px 1px 0;
-    color: var(--phosphor);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .fkeys kbd {
-    font-family: monospace;
-    font-size: 1em;
-    padding: 0 0.6ch;
-    background: var(--phosphor);
-    color: #021a0c;
-    text-shadow: none;
-    box-shadow: 0 0 6px rgba(0,255,127,0.5);
-  }
-  .fkeys a:hover, .fkeys a.active {
-    background: var(--phosphor);
-    color: #021a0c;
-    text-shadow: none;
-    box-shadow: 0 0 10px rgba(0,255,127,0.6);
-  }
-  .fkeys a:hover kbd, .fkeys a.active kbd { background: #021a0c; color: var(--phosphor); box-shadow: none; }
-  .fkeys-hint { margin-left: auto; opacity: 0.5; font-size: 0.8rem; white-space: nowrap; }
-  .terminal-link {
-    color: var(--phosphor);
-    text-decoration: underline;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .terminal-link:hover {
-    color: #0a0a0a;
-    background-color: var(--phosphor);
-    text-decoration: none;
-    text-shadow: none;
-    box-shadow: 0 0 0 2px var(--phosphor), 0 0 8px var(--phosphor);
-  }
-  .cursor {
-    display: inline-block;
-    background-color: var(--phosphor);
-    box-shadow: 0 0 6px rgba(0,255,127,0.8);
-    width: 8px;
-    height: 1rem;
-    margin-left: 2px;
-    animation: blink 1s infinite;
-  }
-  .input-wrap .cursor {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    margin: 0;
-    font-family: monospace;
-    font-size: 1rem;
-    width: 1ch;
-    height: 1.15em;
-    transform: translateY(-50%);
-    pointer-events: none;
-    mix-blend-mode: difference; /* inverts the character underneath */
-  }
-  .input-wrap .cursor.idle {
-    background: transparent;
-    outline: 1px solid var(--phosphor);
-    outline-offset: -1px;
-    mix-blend-mode: normal;
-    animation: none;
-  }
-  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
-  @keyframes monitor-on {
-    0% { transform: scale(1,0.001); opacity: 0; filter: brightness(3); }
-    50% { transform: scale(1,0.1); opacity: 0.5; }
-    100% { transform: scale(1,1); opacity: 1; filter: none; }
-  }
-
-  /* Mobile: thinner bezel, single scrollable row of commands */
-  @media (max-width: 600px) {
-    body { justify-content: flex-start; padding-top: 14px; }
-    .crt { width: 96vw; height: calc(100svh - 28px); padding: 10px 10px 0; border-radius: 22px 22px 18px 18px; }
-    .crt-recess { border-width: 8px; border-radius: 18px; }
-    .crt-screen { border-radius: 14px / 18px; }
-    .crt-chin { height: 34px; padding: 0 12px; }
-    .crt-badge { font-size: 0.65rem; letter-spacing: 2px; }
-    .crt-badge small, .crt-vents, .crt-knob, .crt-stand { display: none; }
-    .terminal-container { padding: 0.75rem 0.75rem 1rem; }
-    .title-bar { top: -0.75rem; margin: -0.75rem -0.75rem 0.5rem; padding: 0.4rem 80px 0.4rem 0.75rem; font-size: 0.75rem; }
-    .polaroid { top: 3px; right: 4px; width: 62px; padding: 4px; transform: rotate(5deg); }
-    .tape-top-left { top: -7px; left: -8px; width: 32px; height: 12px; }
-    .tape-bottom-right { bottom: -7px; right: -8px; width: 32px; height: 12px; }
-    .terminal-content { padding-top: 4px; }
-    html.js .terminal-content { padding-top: 0; margin-top: 4px; }
-    .fkeys { flex-wrap: nowrap; overflow-x: auto; gap: 0.9rem; margin: 0 -0.75rem -1rem; padding: 0.6rem 0.75rem 1rem; scrollbar-width: none; }
-    .fkeys-hint { display: none; }
-  }
-
-  /* Page content: real HTML that crawlers (and no-JS visitors) read directly.
-     With JS on, it is hidden and the terminal types it out instead. */
-  .content-data { line-height: 1.5; }
-  .content-data section { margin-bottom: 1.75rem; }
-  .content-data h2 {
-    display: inline-block;
-    margin: 0 0 0.75rem;
-    padding: 0.1rem 0.5rem;
-    font-size: 1rem;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    border-top: 3px double var(--phosphor);
-    border-bottom: 3px double var(--phosphor);
-  }
-  .content-data h3 { font-size: 1rem; margin: 0.9rem 0 0.2rem; }
-  .content-data p { margin: 0.25rem 0 0.6rem; }
-  .content-data ul { list-style: none; padding-left: 0; margin: 0.25rem 0; }
-  .content-data li::before { content: "- "; }
-  .content-data li ul { padding-left: 2ch; }
-  .content-data li li::before { content: "-> "; }
-  .content-data ul.plain li::before { content: none; }
-
-  /* WebGL shell (crt-shell.js): when it's running, it draws the case, bezel, badge, knobs and
-     glass edge, so the CSS versions of those step aside. Without WebGL2 none of this applies. */
-  .crt-shell { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
-  html.gl .crt { background: transparent; box-shadow: none; }
-  /* shadow tucked inside the curved outline so its straight edges never show */
-  html.gl .crt::before {
-    content: "";
-    position: absolute;
-    inset: 7% 6% 4%;
-    border-radius: 60px;
-    z-index: -1;
-    box-shadow: 0 46px 90px 34px rgba(0,0,0,0.78), 0 0 160px 40px rgba(0,255,127,0.05);
-  }
-  /* Safari: the opening curves but the text stays flat, so keep text clear of the curved corners */
-  html.flat-text .terminal-container { padding-left: 2.4rem; padding-right: 2.4rem; }
-  html.flat-text .title-bar { margin-left: -2.4rem; margin-right: -2.4rem; padding-left: 2.4rem; padding-top: 0.95rem; }
-  html.gl .crt-recess { border-color: transparent !important; background: transparent !important; box-shadow: none; }
-  html.gl .crt-bevel, html.gl .crt-edge { display: none !important; }
-  html.gl .crt-badge, html.gl .crt-vents, html.gl .crt-led { visibility: hidden; }
-  html.gl .crt-knob { opacity: 0; }
-  html.gl .polaroid { top: 22px; right: 36px; }
-  @media (max-width: 600px) { html.gl .polaroid { top: 10px; right: 14px; } }
-  html.gl .crt-glass {
-    box-shadow: none;
-    background: repeating-linear-gradient(to bottom,
-      rgba(0,255,127,0.05) 0, rgba(0,255,127,0.05) 1px,
-      rgba(0,0,0,0.16) 1px, rgba(0,0,0,0.16) 2px,
-      transparent 2px, transparent 3px);
-  }
-
+  .content-data { max-width: 760px; margin: 40px auto; padding: 24px; background: #f5f7f1; font: 14px/1.5 Menlo, monospace; }
   html.js .content-data { display: none; }
-  html:not(.js) .terminal-content,
-  html:not(.js) .fkeys,
-  html:not(.js) .term-only { display: none; }
+  .content-data .term-only, .content-data [data-terminal-only] { display: none; }
+  html.nogl, html.nogl body { overflow: auto; height: auto; }
+  html.nogl .content-data { display: block; }
 </style>
 </head>
 <body>
-  <div class="crt">
-    <div class="polaroid">
-      <div class="tape-top-left"></div>
-      <div class="tape-bottom-right"></div>
-      <img src="profile.jpg" alt="Aristides Milios" />
-    </div>
-    <div class="crt-recess">
-    <svg class="crt-bevel" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="bev-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a49e8c"/><stop offset="1" stop-color="#6c6657"/></linearGradient>
-        <linearGradient id="bev-bottom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#bdb7a5"/><stop offset="1" stop-color="#eee9dd"/></linearGradient>
-        <linearGradient id="bev-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bbb4a1"/><stop offset="1" stop-color="#8e8876"/></linearGradient>
-        <linearGradient id="bev-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#c4bdaa"/><stop offset="1" stop-color="#9c9582"/></linearGradient>
-      </defs>
-      <path id="bev-wall-top" fill="url(#bev-top)" stroke="url(#bev-top)" />
-      <path id="bev-wall-right" fill="url(#bev-right)" stroke="url(#bev-right)" />
-      <path id="bev-wall-bottom" fill="url(#bev-bottom)" stroke="url(#bev-bottom)" />
-      <path id="bev-wall-left" fill="url(#bev-left)" stroke="url(#bev-left)" />
-      <path id="bev-rim" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
-    </svg>
-    <div class="crt-screen">
-    <div class="warp">
-  <div class="terminal-container">
-    <h1 class="title-bar">
-      <span class="title-name">Aristides Milios</span>
-      <span class="title-sub">ML Ph.D. student @ Mila / Université de Montréal</span>
-    </h1>
+<div id="gl"></div>
+<div id="css"></div>
+<div class="backdrop" id="backdrop"></div>
+<div class="screen" id="screen" aria-live="polite"></div>
+<div class="bar" id="bar"><span id="bar-label"></span><button id="bar-eject">⏏ eject</button></div>
+<div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc ejects · <a href="terminal.html" style="color:inherit">terminal version</a></div>
+<button class="ui sound" id="sound" aria-pressed="false">♪ sound: off</button>
 
-    <!-- CONTENT - Edit this section! Each <section> is one terminal command (data-cmd).
-         Write normal HTML: <h2> becomes the ===BANNER===, <h3> a bold line, <p> a paragraph,
-         <ul><li> a "- " item (a nested <ul> gives "->" sub-items; class="plain" drops the dash).
-         Elements with class="term-only" only show in the terminal, not the plain HTML page. -->
-    <main class="content-data">
+<main class="content-data">
+      <h1>Aristides Milios — ML Ph.D. student, Mila / Université de Montréal</h1>
 
       <section id="intro" data-cmd="cat intro.txt">
         <h2 data-banner="Welcome to the Terminal">About</h2>
@@ -695,605 +290,469 @@
 
     </main>
 
-    <div class="terminal-content">
-      <div class="photo-gutter" aria-hidden="true"></div>
-      <div id="terminal-output" class="content-area" aria-live="polite" aria-label="Terminal output"></div>
-      <div class="prompt-line">
-        <span class="prompt">aristides@chris-lab:~$</span>
-        <span class="input-wrap">
-          <input type="text" class="input" id="command-input" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input" />
-          <span class="cursor" aria-hidden="true"></span>
-          <span class="caret-measure" aria-hidden="true"></span>
-        </span>
-      </div>
-    </div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
-    <nav class="fkeys" aria-label="Site sections">
-      <a href="#about" data-page="about"><kbd>1</kbd>about</a>
-      <a href="#papers" data-page="papers"><kbd>2</kbd>papers</a>
-      <a href="#experience" data-page="experience"><kbd>3</kbd>experience</a>
-      <a href="#awards" data-page="awards"><kbd>4</kbd>awards</a>
-      <a href="#contact" data-page="contact"><kbd>5</kbd>contact</a>
-      <a href="resume.pdf" data-page="cv"><kbd>6</kbd>cv</a>
-      <span class="fkeys-hint">tab: complete &middot; &uarr;&darr;: history</span>
-    </nav>
-  </div>
-    </div>
-      <div class="crt-glass" aria-hidden="true"></div>
-      <svg class="crt-edge" aria-hidden="true" focusable="false">
-        <filter id="crt-edge-blur"><feGaussianBlur stdDeviation="5" /></filter>
-        <path id="crt-edge-shadow" filter="url(#crt-edge-blur)" />
-        <path id="crt-edge-lip" class="lip" />
-      </svg>
-    </div>
-    </div>
-    <div class="crt-chin">
-      <span class="crt-badge" aria-hidden="true">ATM-750<small>MONOCHROME</small></span>
-      <span class="crt-vents" aria-hidden="true"></span>
-      <span class="crt-controls"><button class="crt-knob" id="geometry-knob" title="Screen curvature" aria-label="Toggle screen curvature" aria-pressed="true"></button><span class="crt-knob" aria-hidden="true"></span><span class="crt-led" aria-hidden="true"></span></span>
-    </div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <filter id="crt-warp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feImage id="crt-warp-map" preserveAspectRatio="none" result="map" />
-        <feDisplacementMap id="crt-warp-disp" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
-        <feGaussianBlur id="crt-warp-soften" stdDeviation="0" />
-      </filter>
-    </svg>
-  </div>
-  <div class="crt-stand" aria-hidden="true"></div>
-
-  <!-- TERMINAL-ONLY OUTPUT: raw text shown as-is, never part of the page itself -->
-  <template data-cmd="wget resume.pdf">
-==============
-  RESUME PDF
-==============
-
---2026-12-09 15:42:33--  https://atmilios.com/resume.pdf
-Resolving atmilios.com... 192.168.1.1
-Connecting to atmilios.com:443... connected.
-HTTP request sent, awaiting response... 200 OK
-Length: 129715 (127K) [application/pdf]
-Saving to: 'resume.pdf'
-
-resume.pdf      100%[=============>] 127K  1.2MB/s    in 0.1s
-
-2026-12-09 15:42:34 (1.2 MB/s) - 'resume.pdf' saved [129715/129715]
-
-<a href="https://atmilios.com/resume.pdf" class="terminal-link" target="_blank">Click here to open resume.pdf</a>
-  </template>
-
-  <template data-cmd="help">
-Press 1-6, click the menu, or type a command:
-
-  <a href="#about" class="terminal-link" data-run="cat about.txt">cat about.txt</a>      bio, research focus, education
-  <a href="#papers" class="terminal-link" data-run="ls papers/">ls papers/</a>         publications
-  <a href="#experience" class="terminal-link" data-run="ls experience/">ls experience/</a>     work, teaching, timeline
-  <a href="#awards" class="terminal-link" data-run="ls awards/">ls awards/</a>         awards &amp; leadership
-  <a href="#contact" class="terminal-link" data-run="ls contact/">ls contact/</a>        contact info
-  <a href="#cv" class="terminal-link" data-run="wget resume.pdf">wget resume.pdf</a>    CV
-
-Also: <a href="#ls" class="terminal-link" data-run="ls">ls</a>, <a href="#whoami" class="terminal-link" data-run="whoami">whoami</a>, <a href="#ps" class="terminal-link" data-run="ps aux">ps aux</a>, clear
-Tab completes, up/down recalls history, any key or click skips typing.
-  </template>
-
-  <template data-cmd="ls">
-<a href="#about" class="terminal-link" data-run="cat about.txt">about.txt</a>  <a href="#intro" class="terminal-link" data-run="cat intro.txt">intro.txt</a>  <a href="#cv" class="terminal-link" data-run="wget resume.pdf">resume.pdf</a>
-<a href="#awards" class="terminal-link" data-run="ls awards/">awards/</a>  <a href="#contact" class="terminal-link" data-run="ls contact/">contact/</a>  <a href="#experience" class="terminal-link" data-run="ls experience/">experience/</a>  <a href="#papers" class="terminal-link" data-run="ls papers/">papers/</a>
-  </template>
-
-  <template data-cmd="whoami">
-An intrepid ML researcher who thinks LLMs should know when to say "I don't know" 🤖
-Currently teaching machines to be humble (with mixed results).
-  </template>
-
-  <template data-cmd="ps aux">
-USER       PID  %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
-aristides 1337  95.2  87.3 999999 42042 pts/0   R+   09:00  47:23 neural_network_training --epochs=∞
-aristides 1339   2.3   5.7  16384  2048 pts/2   S    14:15   1:42 paper_writing --deadline=yesterday
-aristides 1340   0.0   0.1    512   256 pts/3   S    15:30   0:01 debugging_life
-aristides 1341  15.7  12.4  32768  4096 pts/4   R    16:00   8:15 procrastinating --mode=reddit
-aristides 1342   1.1   3.2   8192  1536 pts/5   S    16:45   0:22 impostor_syndrome --silent
-root      1343  99.9  99.9 ∞∞∞∞∞ ∞∞∞∞∞ ?       R    00:00 999:59 uncertainty_quantification
-  </template>
-
-<script>
-const outputEl = document.getElementById('terminal-output');
-const inputEl = document.getElementById('command-input');
-const scroller = document.querySelector('.terminal-content');
-const promptLine = document.querySelector('.prompt-line');
-const promptText = document.querySelector('.prompt');
-const inputWrap = document.querySelector('.input-wrap');
-const PROMPT = 'aristides@chris-lab:~$ ';
-const finePointer = window.matchMedia('(pointer: fine)').matches;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const escapeHTML = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// Inline HTML of an element (minus nested lists), on one line
-function inlineHTML(el) {
-  const c = el.cloneNode(true);
-  c.querySelectorAll('ul').forEach(u => u.remove());
-  return c.innerHTML.replace(/\s+/g, ' ').trim();
-}
-
-// Turn a semantic <section> into the terminal's text format
-function toTerminal(section) {
-  let out = '', prev = null;
-  for (const node of section.children) {
-    const tag = node.tagName;
-    let text;
-    if (tag === 'H2') {
-      const t = (node.dataset.banner || node.textContent).trim().toUpperCase();
-      const bar = '='.repeat(t.length + 4);
-      text = `${bar}\n  ${t}\n${bar}`;
-    } else if (tag === 'H3') {
-      text = `<b>${inlineHTML(node)}</b>`;
-    } else if (tag === 'P') {
-      text = inlineHTML(node);
-    } else if (tag === 'UL') {
-      const bullet = node.classList.contains('plain') ? '' : '- ';
-      text = [...node.children].map(li => {
-        const sub = li.querySelector('ul');
-        const subs = sub ? [...sub.children].map(s => '\n  -> ' + inlineHTML(s)).join('') : '';
-        return bullet + inlineHTML(li) + subs;
-      }).join('\n');
-    } else continue;
-    if (prev) {
-      const blank = prev === 'H2' || tag === 'H3' ||
-                    (tag === 'P' && prev !== 'H3') || (tag === 'UL' && prev === 'UL');
-      out += blank ? '\n\n' : '\n';
-    }
-    out += text;
-    prev = tag;
-  }
-  return out;
-}
-
-// ---- Commands: one per <section>/<template>, plus the merged menu pages ----
-const base = {};
-document.querySelectorAll('section[data-cmd]').forEach(el => { base[el.dataset.cmd] = toTerminal(el); });
-document.querySelectorAll('template[data-cmd]').forEach(el => { base[el.dataset.cmd] = el.innerHTML.trim(); });
-
-const PAGES = [
-  { id: 'about',      key: '1', cmd: 'cat about.txt',   parts: ['cat bio.txt', 'cat research.txt', 'ls education/'] },
-  { id: 'papers',     key: '2', cmd: 'ls papers/',      parts: ['ls publications/'] },
-  { id: 'experience', key: '3', cmd: 'ls experience/',  parts: ['ls work/', 'ls teaching/', 'cat timeline.txt'] },
-  { id: 'awards',     key: '4', cmd: 'ls awards/',      parts: ['ls awards/', 'ls leadership/'] },
-  { id: 'contact',    key: '5', cmd: 'ls contact/',     parts: ['ls contact/'] },
-  { id: 'cv',         key: '6', cmd: 'wget resume.pdf', parts: ['wget resume.pdf'] },
+const DISKS = [
+  { id: 'about',      key: '1', label: 'ABOUT',  color: '#2a3550', parts: ['about', 'research', 'education'] },
+  { id: 'papers',     key: '2', label: 'PAPERS', color: '#1f1f22', parts: ['papers'] },
+  { id: 'experience', key: '3', label: 'WORK',   color: '#7a2e2a', parts: ['experience', 'teaching', 'timeline'] },
+  { id: 'awards',     key: '4', label: 'AWARDS', color: '#2f5a3a', parts: ['awards', 'leadership'] },
+  { id: 'contact',    key: '5', label: 'CONTACT', color: '#5b5f66', parts: ['contact'] },
+  { id: 'cv',         key: '6', label: 'CV',     color: '#c9b98f', parts: null },
 ];
-const responses = { ...base };
-PAGES.forEach(p => { responses[p.cmd] = p.parts.map(c => base[c]).join('\n\n'); });
-const pageByCmd = cmd => PAGES.find(p => p.cmd === cmd);
-const pageById = id => PAGES.find(p => p.id === id);
 
-// ---- Typing (skippable) ----
-let skipping = false;   // when true, the rest of the current output appears instantly
-let busy = null;        // promise of the command currently running
-let anchorEl = null;    // current command's echo line: auto-scroll never pushes it off the top
+// ---------------- renderers ----------------
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  if (!renderer.getContext()) throw new Error('no webgl');
+} catch (e) {
+  document.documentElement.classList.add('nogl');
+  document.getElementById('screen').remove();
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.getElementById('gl').appendChild(renderer.domElement);
+const cssRenderer = new CSS3DRenderer();
+cssRenderer.domElement.style.pointerEvents = 'none';
+document.getElementById('css').appendChild(cssRenderer.domElement);
 
-// Typing runs on a frame clock: each screen refresh adds however many characters are due
-// (same speed as before), so the page re-renders once per frame instead of once per character.
-const CHAR_MS = 3.8, LINE_MS = 50;
-const nextFrame = () => new Promise(r => requestAnimationFrame(r));
-async function typeText(text, container) {
-  const lines = text.split('\n');
-  let debt = 0, last = performance.now();
-  const tick = async () => { await nextFrame(); const now = performance.now(); debt += now - last; last = now; };
-  const typingCursor = document.createElement('span');
-  typingCursor.className = 'cursor';
-  typingCursor.style.marginLeft = '0px';
-  for (let n = 0; n < lines.length; n++) {
-    const line = lines[n];
-    const lineEl = document.createElement('div');
-    lineEl.style.display = 'inline';
-    container.appendChild(lineEl);
-    if (!skipping) {
-      container.appendChild(typingCursor);
-      const tmp = document.createElement('div');
-      tmp.innerHTML = line;
-      const plain = tmp.textContent;
-      const textNode = lineEl.appendChild(document.createTextNode(''));
-      let i = 0;
-      while (i < plain.length && !skipping) {
-        await tick();
-        const n = Math.max(1, Math.floor(debt / CHAR_MS));
-        debt = Math.max(0, debt - n * CHAR_MS);
-        i = Math.min(plain.length, i + n);
-        textNode.data = plain.slice(0, i);
-        followOutput();
-      }
-      typingCursor.remove();
-    }
-    // line done: swap in the HTML version so links render
-    lineEl.innerHTML = line;
-    if (n < lines.length - 1) container.appendChild(document.createTextNode('\n'));
-    followOutput();
-    if (!skipping) { debt -= LINE_MS; while (debt < 0 && !skipping) await tick(); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2a1c12');
+scene.fog = new THREE.Fog('#2a1c12', 2.2, 4.5);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
+
+// ---------------- lights ----------------
+scene.add(new THREE.HemisphereLight('#fff4e0', '#3a2616', 0.9));
+const key = new THREE.DirectionalLight('#fff1dc', 2.2);
+key.position.set(-0.8, 1.6, 1.2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.1, far: 4 });
+key.shadow.bias = -0.0004;
+key.shadow.radius = 4;
+scene.add(key);
+const fill = new THREE.DirectionalLight('#cfe0ff', 0.5);
+fill.position.set(1.2, 0.6, 0.8);
+scene.add(fill);
+
+// ---------------- helpers ----------------
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// ---------------- desk ----------------
+const deskTex = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#6b4a2f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    g.strokeStyle = `rgba(${Math.random() < 0.5 ? '40,24,12' : '140,100,64'},${0.05 + Math.random() * 0.12})`;
+    g.lineWidth = 1 + Math.random() * 3;
+    const y = Math.random() * h;
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 64) g.lineTo(x, y + Math.sin(x / 140 + i) * 6);
+    g.stroke();
   }
-}
+});
+deskTex.wrapS = deskTex.wrapT = THREE.RepeatWrapping; deskTex.repeat.set(3, 3);
+const desk = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.75 }));
+desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
 
-function showPrompt(visible) {
-  promptText.style.display = visible ? 'inline' : 'none';
-  inputWrap.style.display = visible ? 'block' : 'none';
-}
+// ---------------- the computer ----------------
+const W = 0.34, H = 0.42, D = 0.36, FOOT = 0.014;
+const FRONT = D / 2;                     // front face z
+const SLOT = { x: 0.07, y: FOOT + 0.105, w: 0.102, h: 0.008 };
+const beige = new THREE.MeshStandardMaterial({ color: '#e4dcc5', roughness: 0.62 });
+const computer = new THREE.Group(); scene.add(computer);
+const body = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 5, 0.022), beige);
+body.position.y = FOOT + H / 2; body.castShadow = body.receiveShadow = true; computer.add(body);
+const foot = new THREE.Mesh(new RoundedBoxGeometry(W - 0.05, FOOT * 2, D - 0.04, 3, 0.006), new THREE.MeshStandardMaterial({ color: '#b3a98e', roughness: 0.7 }));
+foot.position.set(0, FOOT, 0); foot.castShadow = true; computer.add(foot);
 
-async function runCommand(cmd, { clearFirst = false, echoInstantly = false } = {}) {
-  showPrompt(false);
-  const echo = document.createElement('span');
-  echo.textContent = PROMPT;
-  promptLine.appendChild(echo);
-  if (clearFirst) {
-    await typeText('clear', echo);
-    if (!skipping) await sleep(200);
-    outputEl.innerHTML = '';
-    echo.textContent = PROMPT;
-  }
-  if (echoInstantly) echo.textContent += cmd; else await typeText(cmd, echo);
-  echo.remove();
+// screen surround: a raised bezel with a sunken tube
+const SCR = { y: FOOT + 0.285, w: 0.236, h: 0.177 };
+const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.225, 0.014, 4, 0.012), new THREE.MeshStandardMaterial({ color: '#cfc6ad', roughness: 0.7 }));
+bezel.position.set(0, SCR.y, FRONT); bezel.castShadow = true; computer.add(bezel);
+const tube = new THREE.Mesh(new RoundedBoxGeometry(SCR.w + 0.012, SCR.h + 0.012, 0.01, 4, 0.01), new THREE.MeshStandardMaterial({ color: '#1a1d1a', roughness: 0.3 }));
+tube.position.set(0, SCR.y, FRONT + 0.003); computer.add(tube);
 
-  if (cmd === 'clear') {
-    outputEl.innerHTML = '';
-    anchorEl = null;
-  } else {
-    const cmdLine = document.createElement('div');
-    cmdLine.className = 'output-line';
-    cmdLine.textContent = PROMPT + cmd;
-    outputEl.appendChild(cmdLine);
-    anchorEl = cmdLine;
-    const out = document.createElement('div');
-    out.className = 'output-line';
-    outputEl.appendChild(out);
-    await typeText(responses[cmd] ?? `command not found: ${escapeHTML(cmd)}`, out);
-  }
-  showPrompt(true);
-  inputEl.value = '';
-  promptReady();
-}
-
-// Run a command; a new request finishes the current one instantly first
-let runId = 0;
-async function exec(cmd, opts) {
-  const id = ++runId;
-  if (busy) { skipping = true; await busy; }
-  if (id !== runId) return; // superseded by a newer request
-  skipping = false;
-  setActive(pageByCmd(cmd));
-  const p = runCommand(cmd, opts);
-  busy = p;
-  await p;
-  if (busy === p) busy = null;
-}
-
-// ---- Pages, menu and shareable #links ----
-function setActive(page) {
-  document.querySelectorAll('.fkeys a').forEach(a => a.classList.toggle('active', !!page && a.dataset.page === page.id));
-}
-function go(page, { push = true } = {}) {
-  if (push && location.hash !== '#' + page.id) history.pushState(null, '', '#' + page.id);
-  exec(page.cmd, { clearFirst: true });
-}
-document.querySelectorAll('.fkeys a').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault();
-  go(pageById(a.dataset.page));
+// front decals: badge, vents, slot surround
+const front = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, 0.15), new THREE.MeshStandardMaterial({
+  transparent: true, roughness: 0.6,
+  map: canvasTex(1240, 548, (g, w, h) => {
+    const px = w / (W - 0.03); // px per metre
+    g.font = `700 ${0.011 * px}px Helvetica, Arial, sans-serif`;
+    g.fillStyle = 'rgba(120,110,85,0.9)';
+    g.letterSpacing = `${0.004 * px}px`;
+    g.fillText('ATM-1', 0.012 * px, 0.03 * px);
+    g.font = `400 ${0.008 * px}px Helvetica, Arial, sans-serif`;
+    g.fillText('personal computer', 0.012 * px + g.measureText('ATM-1').width * 1.45 + 0.01 * px, 0.03 * px);
+    g.fillStyle = 'rgba(0,0,0,0.25)';
+    for (let i = 0; i < 14; i++) g.fillRect((0.014 + i * 0.006) * px, 0.06 * px, 0.0025 * px, 0.045 * px);
+    // slot surround (slight recess)
+    const sx = (SLOT.x + (W - 0.03) / 2) * px, sy = (0.15 / 2 - (SLOT.y - (FOOT + 0.095))) * px;
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.beginPath(); g.roundRect(sx - SLOT.w / 2 * px - 6, sy - SLOT.h / 2 * px - 6, SLOT.w * px + 12, SLOT.h * px + 12, 8); g.fill();
+  }),
 }));
-window.addEventListener('popstate', () => {
-  const page = pageById(location.hash.slice(1));
-  if (page) go(page, { push: false });
-  else exec('cat intro.txt', { clearFirst: true });
-});
-// clickable commands inside output (ls, help, intro)
-document.addEventListener('click', e => {
-  const link = e.target.closest('[data-run]');
-  if (!link) return;
-  e.preventDefault();
-  const page = pageByCmd(link.dataset.run);
-  if (page) go(page); else exec(link.dataset.run, { clearFirst: true });
-});
+front.position.set(0, FOOT + 0.095, FRONT + 0.0008); computer.add(front);
+// the slot: an open dark box; disks pass through its face and are hidden behind it
+const slotMesh = new THREE.Mesh(new THREE.BoxGeometry(SLOT.w, SLOT.h, 0.004), new THREE.MeshStandardMaterial({ color: '#0d0c0a', roughness: 0.9 }));
+slotMesh.position.set(SLOT.x, SLOT.y, FRONT); computer.add(slotMesh);
+const flap = new THREE.Mesh(new THREE.BoxGeometry(SLOT.w - 0.008, SLOT.h * 0.6, 0.001), new THREE.MeshStandardMaterial({ color: '#3b372f', roughness: 0.6 }));
+flap.position.set(SLOT.x, SLOT.y, FRONT + 0.0006); computer.add(flap);
+const ledMat = new THREE.MeshStandardMaterial({ color: '#4a4536', emissive: '#000000' });
+const led = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.003, 0.003), ledMat);
+led.position.set(SLOT.x + SLOT.w / 2 - 0.006, SLOT.y - 0.014, FRONT + 0.001); computer.add(led);
+const ejectBtn = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.008, 0.006, 2, 0.002), new THREE.MeshStandardMaterial({ color: '#d2c9b2', roughness: 0.5 }));
+ejectBtn.position.set(SLOT.x + SLOT.w / 2 - 0.008, SLOT.y + 0.014, FRONT + 0.001); ejectBtn.castShadow = true; computer.add(ejectBtn);
 
-// ---- Scrolling: follow output a line at a time; stop once the command reaches the top ----
-const lineHeight = () => parseFloat(getComputedStyle(scroller).lineHeight) || 20;
-// The output area is a whole number of lines tall and always scrolls by whole lines,
-// so the line above the menu is never cut in half.
-function onGrid(y, round = Math.round) {
-  const lh = lineHeight();
-  const o = outputEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-  return Math.max(0, o + round((y - o) / lh - 0.001) * lh);
-}
-function fitLines() {
-  scroller.style.flex = ''; scroller.style.height = '';
-  const lh = lineHeight(), avail = scroller.clientHeight - 6; // keep a small gap above the menu
-  if (!lh || avail <= 0) return;
-  scroller.style.flex = '0 0 auto';
-  scroller.style.boxSizing = 'border-box';  // visible height = exactly N lines
-  scroller.style.height = Math.max(lh, Math.floor(avail / lh) * lh) + 'px';
-}
-function followOutput() {
-  // the first grid position that shows the last line in full (padding-bottom adds one spare line)
-  const raw = scroller.scrollHeight - scroller.clientHeight - lineHeight();
-  const bottom = raw > 0 ? onGrid(raw, Math.ceil) : 0;
-  let target = bottom;
-  if (anchorEl && anchorEl.isConnected) {
-    const top = onGrid(anchorEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop, Math.floor);
-    if (bottom > top) {
-      target = top;
-      if (busy) skipping = true; // the screen is full: show the rest instantly
-    }
-  }
-  scroller.scrollTop = target;
-}
-let wheelAcc = 0;
-scroller.addEventListener('wheel', e => {
-  if (e.ctrlKey) return; // pinch / ctrl-zoom
-  e.preventDefault();
-  const lh = lineHeight();
-  wheelAcc += e.deltaMode === 1 ? e.deltaY * lh : e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY;
-  const lines = Math.trunc(wheelAcc / lh);
-  if (lines) { scroller.scrollTop = onGrid(scroller.scrollTop) + lines * lh; wheelAcc -= lines * lh; }
-}, { passive: false });
-scroller.addEventListener('scrollend', () => {
-  const y = onGrid(scroller.scrollTop);
-  if (Math.abs(y - scroller.scrollTop) > 0.5) scroller.scrollTop = y;
-});
+// the HTML screen, glued to the tube
+const screenEl = document.getElementById('screen');
+const SZ = SCR.w * 360 / 480 / 2, SZW = SCR.w / 2, SZZ = FRONT + 0.0085;
+const corners3d = [[-SZW, SZ], [SZW, SZ], [-SZW, -SZ], [SZW, -SZ]].map(([x, y]) => new THREE.Vector3(x, SCR.y + y, SZZ)); // TL TR BL BR
+let EW = 480, EH = 360;   // the screen element's CSS size (set to its on-screen size in the reading view)
+const project = (v3, cam) => { const v = v3.clone().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+const screenObj = new CSS3DObject(screenEl);
+screenEl.style.userSelect = 'text';   // CSS3DObject turns selection off; we want the text selectable
+screenObj.position.set(0, SCR.y, SZZ);
+scene.add(screenObj);
+let camMoving = false;
 
-// ---- Text flows around the photo where it covers the screen ----
-function layoutGutter() {
-  const g = document.querySelector('.photo-gutter');
-  const s = scroller.getBoundingClientRect();
-  const p = document.querySelector('.polaroid').getBoundingClientRect();
-  const w = s.right - p.left + 10, h = p.bottom - s.top + 6;
-  const on = w > 0 && h > 0;
-  g.style.width = (on ? w : 0) + 'px';
-  g.style.height = (on ? h : 0) + 'px';
-}
-document.querySelector('.terminal-container').addEventListener('animationend', layoutGutter);
-window.addEventListener('resize', () => { fitLines(); layoutGutter(); });
-
-// ---- Curved CRT: one barrel lens over the whole monitor ----
-// Every point of the monitor (case, bezel, screen text) is shown displaced by the same
-// lens centred on the monitor, so the whole picture bows together like curved glass.
-// Each pixel shows what lies at  q + lens(q)  (pushed out toward the edges).
-const LENS = 0.07;   // curvature strength
-const crtEl = document.querySelector('.crt');
-let curvedOn = false;  // knob state
-let textWarp = false;  // screen text warped too (not in Safari, see below)
-window.CRT = { warp: () => (curvedOn ? LENS : 0) }; // read by crt-shell.js
-const warpEl = document.querySelector('.warp');
-// q in monitor coords (px from the monitor's top-left) -> displacement
-function lens(qx, qy) {
-  const W = crtEl.clientWidth, H = crtEl.clientHeight;
-  const u = qx / W * 2 - 1, v = qy / H * 2 - 1;
-  return [u * LENS * v * v * W / 2, v * LENS * u * u * H / 2];
-}
-const relToCrt = el => {
-  const a = el.getBoundingClientRect(), b = crtEl.getBoundingClientRect();
-  return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
-};
-// Safari / iOS (WebKit) renders SVG displacement filters on HTML incorrectly (tiled, blurry),
-// so the text stays flat there; the WebGL shell is still curved.
-const isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
-const warpSupported = CSS.supports('filter', 'url(#crt-warp)') && !isWebKit;
-function buildWarp() {
-  const r = relToCrt(warpEl), w = warpEl.offsetWidth, h = warpEl.offsetHeight;
-  if (!w || !h) return;
-  const N = 128, c = document.createElement('canvas');
-  c.width = c.height = N;
-  const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
-  const scale = 2 * Math.max(LENS * crtEl.clientWidth / 2, LENS * crtEl.clientHeight / 2) + 2;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const [dx, dy] = lens(r.x + (i + 0.5) / N * w, r.y + (j + 0.5) / N * h);
-    const k = (j * N + i) * 4;
-    img.data[k] = Math.round(128 + dx / scale * 255);
-    img.data[k + 1] = Math.round(128 + dy / scale * 255);
-    img.data[k + 2] = 128;
-    img.data[k + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  const map = document.getElementById('crt-warp-map');
-  map.setAttribute('href', c.toDataURL());
-  map.setAttribute('x', 0); map.setAttribute('y', 0);
-  map.setAttribute('width', w); map.setAttribute('height', h);
-  document.getElementById('crt-warp-disp').setAttribute('scale', scale);
-  // the displacement moves whole pixels; on non-retina screens soften the stair-steps a touch
-  document.getElementById('crt-warp-soften').setAttribute('stdDeviation', window.devicePixelRatio >= 1.5 ? 0 : 0.45);
-}
-// The screen opening takes the warped picture's shape: trace the rounded screen
-// outline and move each point to where the warp displays it.
-function curveScreen() {
-  const screen = document.querySelector('.crt-screen');
-  const w = screen.clientWidth, h = screen.clientHeight;
-  const R = parseFloat(getComputedStyle(screen).borderTopLeftRadius) || 20;
-  const pts = [], arc = 12, edge = 48;
-  const corners = [[R, R, Math.PI], [w - R, R, 1.5 * Math.PI], [w - R, h - R, 0], [R, h - R, 0.5 * Math.PI]];
-  corners.forEach(([cx, cy, a0], k) => {
-    for (let i = 0; i <= arc; i++) { const a = a0 + Math.PI / 2 * i / arc; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
-    const [nx, ny, na] = corners[(k + 1) % 4], end = [nx + R * Math.cos(na), ny + R * Math.sin(na)], start = pts[pts.length - 1];
-    for (let i = 1; i < edge; i++) pts.push([start[0] + (end[0] - start[0]) * i / edge, start[1] + (end[1] - start[1]) * i / edge]);
+// ---------------- disks ----------------
+const DW = 0.09, DT = 0.0045, DL = 0.094;   // width, thickness, length (shutter end first)
+function diskTop(d) {
+  return canvasTex(512, 535, (g, w, h) => {
+    g.fillStyle = d.color; g.fillRect(0, 0, w, h);
+    const grd = g.createLinearGradient(0, 0, w, h); grd.addColorStop(0, 'rgba(255,255,255,0.18)'); grd.addColorStop(0.5, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(0,0,0,0.2)');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    // metal shutter at the top (leading edge)
+    const sg = g.createLinearGradient(w * 0.26, 0, w * 0.76, 0); sg.addColorStop(0, '#9aa0a6'); sg.addColorStop(0.45, '#e6e9ec'); sg.addColorStop(1, '#a6acb2');
+    g.fillStyle = sg; g.fillRect(w * 0.26, 0, w * 0.5, h * 0.34);
+    g.fillStyle = '#2a2a2a'; g.fillRect(w * 0.56, h * 0.05, w * 0.08, h * 0.22);
+    // label
+    const lx = w * 0.09, ly = h * 0.44, lw = w * 0.82, lh = h * 0.5;
+    g.fillStyle = '#fbfaf4'; g.fillRect(lx, ly, lw, lh);
+    g.fillStyle = '#e2554f'; g.fillRect(lx, ly, lw, 10);
+    g.fillStyle = '#c9d6ea'; for (let y = ly + 36; y < ly + lh; y += 30) g.fillRect(lx, y, lw, 2);
+    g.save(); g.translate(w / 2, ly + lh / 2 + 6); g.rotate(-0.03);
+    g.font = '700 82px "Marker Felt", "Comic Sans MS", "Segoe Print", cursive';
+    g.fillStyle = '#1c2a6a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.label, 0, 0); g.restore();
+    g.fillStyle = '#111'; g.fillRect(w * 0.9, h * 0.92, w * 0.05, h * 0.05); // write-protect
   });
-  const o = relToCrt(screen);
-  const shown = pts.map(([lx, ly]) => { // solve P + lens(P) = L, in monitor coords
-    const X = lx + o.x, Y = ly + o.y;
-    let x = X, y = Y;
-    for (let k = 0; k < 12; k++) { const [dx, dy] = lens(x, y); x = X - dx; y = Y - dy; }
-    return [(x - o.x).toFixed(1), (y - o.y).toFixed(1)];
+}
+const disks = DISKS.map((d, i) => {
+  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.color).multiplyScalar(0.75), roughness: 0.45 });
+  const top = new THREE.MeshStandardMaterial({ map: diskTop(d), roughness: 0.45 });
+  const bottom = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.color).multiplyScalar(0.6), roughness: 0.5 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(DW, DT, DL), [side, side, top, bottom, side, side]);
+  m.castShadow = true; m.receiveShadow = true;
+  const home = { pos: new THREE.Vector3(), yaw: (((i * 37) % 9) - 4) * 0.025 };
+  m.userData = { d, home, i };
+  scene.add(m);
+  return m;
+});
+
+// ---------------- animation helpers ----------------
+const ease = { inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t };
+const tweens = new Set();
+let timeScale = 1; // >1 slows every animation (testing)
+function tween(ms, fn) { return new Promise(res => tweens.add({ t0: performance.now(), ms: ms * timeScale, fn, res })); }
+
+// ---------------- camera framing ----------------
+function layoutDisks(tall) {
+  disks.forEach(m => {
+    const { i, home } = m.userData, col = i % 3, row = Math.floor(i / 3);
+    if (tall) home.pos.set(-0.115 + col * 0.115, DT / 2 + 0.0002 + i * 0.00001, FRONT + 0.11 + row * 0.12);
+    else home.pos.set(0.33 + col * 0.112, DT / 2 + 0.0002 + i * 0.00001, 0.06 + row * 0.118);
+    if (m !== loaded && !busy) { m.position.copy(home.pos); m.rotation.set(0, home.yaw, 0); }
   });
-  // bezel walls: split the shading exactly at the opening's corners (not at a fixed 45deg)
-  const recess = document.querySelector('.crt-recess');
-  const a = Math.atan2(recess.clientWidth, recess.clientHeight) * 180 / Math.PI;
-  recess.style.background = `conic-gradient(#857f6f 0deg ${a}deg, #aaa38f ${a}deg ${180 - a}deg, ` +
-    `#dcd6c6 ${180 - a}deg ${180 + a}deg, #a09985 ${180 + a}deg ${360 - a}deg, #857f6f ${360 - a}deg)`;
-  buildBevel(shown.map(([x, y]) => [+x, +y]));
-  screen.style.clipPath = `polygon(${shown.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
-  const d = 'M' + shown.map(([x, y]) => `${x} ${y}`).join('L') + 'Z';
-  document.getElementById('crt-edge-shadow').setAttribute('d', d);
-  document.getElementById('crt-edge-lip').setAttribute('d', d);
 }
-// Sloped bezel: four walls from the case's straight outer frame down to the curved
-// screen edge, each shaded along its slope (top in shadow, bottom catching light).
-function buildBevel(inner) {
-  const recess = document.querySelector('.crt-recess'), svg = recess.querySelector('.crt-bevel');
-  const cs = getComputedStyle(recess);
-  const bw = parseFloat(cs.borderTopWidth), W = recess.offsetWidth, H = recess.offsetHeight;
-  const R = parseFloat(cs.borderTopLeftRadius) || 0;
-  Object.assign(svg.style, { left: -bw + 'px', top: -bw + 'px', width: W + 'px', height: H + 'px', clipPath: `inset(0 round ${R}px)` });
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const pts = inner.map(([x, y]) => [x + bw, y + bw]);          // screen coords -> bezel coords
-  const cx = W / 2, cy = H / 2, a = Math.atan2(H, W);           // angle of the corner diagonals
-  const side = ([x, y]) => {
-    const t = Math.atan2(y - cy, x - cx);                       // -pi..pi, 0 = right, +y = down
-    if (t >= -Math.PI + a && t < -a) return 'top';
-    if (t >= -a && t < a) return 'right';
-    if (t >= a && t < Math.PI - a) return 'bottom';
-    return 'left';
-  };
-  const outer = { top: [[0, 0], [W, 0]], right: [[W, 0], [W, H]], bottom: [[W, H], [0, H]], left: [[0, H], [0, 0]] };
-  const n = pts.length;
-  for (const s of ['top', 'right', 'bottom', 'left']) {
-    // inner points on this side, extended by one neighbour each way so walls overlap (no hairline gaps)
-    const idx = pts.map((p, i) => side(p) === s ? i : -1).filter(i => i >= 0);
-    if (!idx.length) continue;
-    let start = idx[0], end = idx[idx.length - 1];
-    if (idx.length !== end - start + 1) { // wraps around the end of the list
-      const gap = idx.findIndex((v, k) => k && v !== idx[k - 1] + 1);
-      start = idx[gap]; end = idx[gap - 1];
+// Fit a camera looking along `dir` so that every point lands inside the viewport (with `margin`, in NDC).
+const fitCam = new THREE.PerspectiveCamera();
+function fitView(points, dir, margin) {
+  fitCam.fov = camera.fov; fitCam.aspect = camera.aspect; fitCam.near = 0.01; fitCam.far = 20; fitCam.updateProjectionMatrix();
+  const target = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  const d = dir.clone().normalize();
+  let dist = 1;
+  for (let pass = 0; pass < 3; pass++) {
+    let lo = 0.05, hi = 12;
+    for (let i = 0; i < 40; i++) {
+      dist = (lo + hi) / 2;
+      fitCam.position.copy(target).addScaledVector(d, dist); fitCam.lookAt(target); fitCam.updateMatrixWorld();
+      const m = Math.max(...points.map(p => { const v = p.clone().project(fitCam); return Math.max(Math.abs(v.x), Math.abs(v.y)); }));
+      if (m > 1 - margin) lo = dist; else hi = dist;
     }
-    const run = [];
-    for (let i = (start - 1 + n) % n; ; i = (i + 1) % n) { run.push(pts[i]); if (i === (end + 1) % n) break; }
-    const poly = [...outer[s], ...run.reverse()];
-    document.getElementById('bev-wall-' + s).setAttribute('d', 'M' + poly.map(p => p.join(' ')).join('L') + 'Z');
+    dist = hi;
+    // re-centre: pan so the points' projected bounds are centred
+    fitCam.position.copy(target).addScaledVector(d, dist); fitCam.lookAt(target); fitCam.updateMatrixWorld();
+    const ps = points.map(p => p.clone().project(fitCam));
+    const cx = (Math.min(...ps.map(v => v.x)) + Math.max(...ps.map(v => v.x))) / 2, cy = (Math.min(...ps.map(v => v.y)) + Math.max(...ps.map(v => v.y))) / 2;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(fitCam.fov / 2)) * dist, halfW = halfH * fitCam.aspect;
+    const right = new THREE.Vector3().setFromMatrixColumn(fitCam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(fitCam.matrixWorld, 1);
+    target.addScaledVector(right, cx * halfW).addScaledVector(up, cy * halfH);
   }
-  document.getElementById('bev-rim').setAttribute('d', 'M' + pts.map(p => p.join(' ')).join('L') + 'Z');
+  return { pos: target.clone().addScaledVector(d, dist), target };
 }
-function setWarp(on) {
-  curvedOn = on;
-  textWarp = on && warpSupported;
-  const screen = document.querySelector('.crt-screen');
-  if (curvedOn) { if (textWarp) buildWarp(); curveScreen(); }
-  else screen.style.clipPath = '';
-  screen.classList.toggle('curved', curvedOn);
-  document.querySelector('.crt-recess').classList.toggle('sloped', curvedOn);
-  warpEl.classList.toggle('on', textWarp);
-  document.documentElement.classList.toggle('flat-text', curvedOn && !textWarp);
-  if (window.CRT.redraw) window.CRT.redraw();
-  document.getElementById('geometry-knob').setAttribute('aria-pressed', curvedOn);
+const boxPts = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap(x => [y0, y1].flatMap(y => [z0, z1].map(z => new THREE.Vector3(x, y, z))));
+let tall = false, view = 'desk', views = {}, cam = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+function computeViews() {
+  const diskPts = disks.flatMap(m => { const p = m.userData.home.pos; return boxPts(p.x - 0.055, p.x + 0.055, 0, 0.01, p.z - 0.055, p.z + 0.055); });
+  const pcPts = boxPts(-W / 2, W / 2, 0, FOOT + H, -D / 2, FRONT);
+  views.desk = fitView([...pcPts, ...diskPts], tall ? new THREE.Vector3(0.22, 0.62, 1) : new THREE.Vector3(0.3, 0.33, 1), tall ? 0.04 : 0.06);
+  // reading view: almost straight on, the screen (plus a sliver of bezel) filling the window
+  const scrPts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => new THREE.Vector3(sx * (SZW + 0.012), SCR.y + sy * (SZ + 0.012), SZZ));
+  views.screen = fitView(scrPts, new THREE.Vector3(0.1, 0.07, 1), tall ? 0.0 : 0.07);
+  // lay the HTML screen out at the size it appears in the reading view, so text is crisp there
+  fitCam.position.copy(views.screen.pos); fitCam.lookAt(views.screen.target); fitCam.updateMatrixWorld();
+  const P = corners3d.map(c => project(c, fitCam));             // same bounding box placeScreen() uses
+  const x0 = Math.min(...P.map(q => q[0])), x1 = Math.max(...P.map(q => q[0])), y0 = Math.min(...P.map(q => q[1])), y1 = Math.max(...P.map(q => q[1]));
+  const k = Math.min(1, 1600 / (x1 - x0));                       // cap very large screens
+  EW = Math.round(Math.max(360, (x1 - x0) * k)); EH = Math.round(EW * 0.75);
+  screenEl.style.width = EW + 'px'; screenEl.style.height = EH + 'px';
+  screenObj.scale.setScalar(SCR.w / EW);
 }
-// viewport point -> the layout point whose content is displayed there
-function unwarp(x, y) {
-  const b = crtEl.getBoundingClientRect();
-  const [dx, dy] = lens(x - b.left, y - b.top);
-  return [x + dx, y + dy];
+function frame() {
+  const w = innerWidth, h = innerHeight;
+  tall = w / h < 0.85;
+  layoutDisks(tall);
+  renderer.setSize(w, h); cssRenderer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = tall ? 36 : 30; camera.updateProjectionMatrix();
+  computeViews();
+  cam.pos.copy(views[view].pos); cam.target.copy(views[view].target);
 }
-// send clicks to what the visitor actually sees under the pointer
-warpEl.addEventListener('click', e => {
-  if (!textWarp || !e.isTrusted) return;
-  const [sx, sy] = unwarp(e.clientX, e.clientY);
-  const seen = document.elementFromPoint(sx, sy)?.closest('a, button, input');
-  const hit = e.target.closest('a, button, input');
-  if (seen === hit) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if (seen === inputEl) inputEl.focus({ preventScroll: true });
-  else if (seen) seen.click();
-  else if (finePointer && !busy) inputEl.focus({ preventScroll: true });
-}, true);
-document.getElementById('geometry-knob').addEventListener('click', () => {
-  setWarp(!curvedOn);
-  try { localStorage.setItem('crt-warp', curvedOn ? '1' : '0'); } catch {}
-});
-window.addEventListener('resize', () => { if (curvedOn) setWarp(true); });
+let loaded = null, busy = false; frame(); addEventListener('resize', frame);
+function goView(name, ms = 800) {
+  view = name;
+  document.body.classList.toggle('zoomed', name === 'screen');
+  const p0 = cam.pos.clone(), t0 = cam.target.clone(), { pos, target } = views[name];
+  camMoving = true;
+  return tween(ms, t => { const k = ease.inOut(t); cam.pos.lerpVectors(p0, pos, k); cam.target.lerpVectors(t0, target, k); }).then(() => { camMoving = false; });
+}
 
-// ---- Block cursor that follows the real caret ----
-const caretEl = document.querySelector('.input-wrap .cursor');
-const measureEl = document.querySelector('.caret-measure');
-function updateCaret() {
-  const pos = inputEl.selectionStart ?? inputEl.value.length;
-  measureEl.textContent = inputEl.value.slice(0, pos);
-  caretEl.style.left = (measureEl.offsetWidth - inputEl.scrollLeft) + 'px';
-  caretEl.classList.toggle('idle', document.activeElement !== inputEl);
-  // stay solid while typing, then resume blinking
-  caretEl.style.animation = 'none'; void caretEl.offsetWidth; caretEl.style.animation = '';
+const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
+
+// ---------------- sound (synthesised, off by default) ----------------
+let ac = null, soundOn = false;
+document.getElementById('sound').addEventListener('click', e => {
+  soundOn = !soundOn; e.currentTarget.textContent = '♪ sound: ' + (soundOn ? 'on' : 'off');
+  if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+});
+function noise(t0, dur, freq, gain, q = 1) {
+  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t0);
 }
-['input', 'keydown', 'keyup', 'click', 'focus', 'blur'].forEach(ev =>
-  inputEl.addEventListener(ev, () => requestAnimationFrame(updateCaret)));
-document.addEventListener('selectionchange', () => { if (document.activeElement === inputEl) updateCaret(); });
-
-// Prompt is back after a command: keep it focused on desktop (without yanking the scroll)
-function promptReady() {
-  followOutput();
-  if (finePointer) inputEl.focus({ preventScroll: true });
-  updateCaret();
+const clack = () => { if (!soundOn || !ac) return; const t = ac.currentTime; noise(t, 0.05, 2500, 0.6, 0.8); noise(t + 0.06, 0.08, 400, 0.8, 0.7); };
+function grind(ms) {
+  if (!soundOn || !ac) return;
+  const t = ac.currentTime;
+  for (let s = 0; s < ms / 1000; s += 0.028 + Math.random() * 0.03) noise(t + s, 0.022, 900 + Math.random() * 900, 0.25, 4);
 }
-// Clicking empty screen space focuses the prompt (desktop only, so phones don't pop the keyboard)
-scroller.addEventListener('click', e => {
-  if (finePointer && !busy && !e.target.closest('a') && !String(window.getSelection())) inputEl.focus({ preventScroll: true });
-});
-// Click/tap anywhere on the screen while typing: skip to the end
-document.querySelector('.crt-screen').addEventListener('pointerdown', e => {
-  if (busy && !e.target.closest('.fkeys a, [data-run]')) skipping = true;
-});
 
-// ---- Keyboard: 1-6 menu shortcuts, skip, history, tab completion ----
-document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const page = PAGES.find(p => p.key === e.key);
-  if (page && inputEl.value === '') { e.preventDefault(); go(page); return; }
-  if (busy && !['Shift', 'CapsLock', 'Tab'].includes(e.key)) { e.preventDefault(); skipping = true; }
-});
+// ---------------- screen states ----------------
+const wait = ms => new Promise(r => setTimeout(r, ms * timeScale));
+function idleScreen() {
+  screenEl.innerHTML = `<div class="screen-msg"><div class="big">INSERT A DISK</div>
+    <div class="hint">Aristides Milios — ML Ph.D. student, Mila / Université de Montréal</div>
+    <div class="hint">drag a disk into the drive, or tap one</div></div>`;
+}
+function diskContent(d) {
+  if (!d.parts) return `<h2>RESUME.PDF</h2><p>127K</p><a class="btn" href="resume.pdf" target="_blank" rel="noopener">Open resume.pdf</a>`;
+  return d.parts.map(id => {
+    const s = document.getElementById(id); if (!s) return '';
+    const c = s.cloneNode(true); c.querySelectorAll('[data-terminal-only], .term-only').forEach(e => e.remove());
+    return c.innerHTML;
+  }).join('');
+}
+async function readDisk(d) {
+  screenEl.innerHTML = `<div class="screen-msg"><div>reading disk “${d.label}”…</div><div class="reading"><i></i></div></div>`;
+  screenEl.querySelector('.reading i').animate([{ width: '0%' }, { width: '100%' }], { duration: 900, easing: 'steps(12)', fill: 'forwards' });
+  grind(900); await wait(950);
+  screenEl.innerHTML = `<div class="win"><div class="win-title"><span>${d.label}</span><span>${d.id}.dsk</span></div><div class="win-body">${diskContent(d)}</div></div>`;
+}
 
-const cmdHistory = [];
-let histIdx = 0;
-const allCommands = () => [...new Set([...Object.keys(responses), 'clear'])].sort();
-function complete() {
-  const v = inputEl.value;
-  if (!v) return;
-  const matches = allCommands().filter(c => c.startsWith(v));
-  if (!matches.length) return;
-  let pre = matches[0];
-  for (const m of matches) while (!m.startsWith(pre)) pre = pre.slice(0, -1);
-  if (pre.length > v.length) { inputEl.value = pre; return; }
-  if (matches.length > 1) { // ambiguous: list the options, like a shell
-    const echo = document.createElement('div');
-    echo.className = 'output-line';
-    echo.textContent = PROMPT + v;
-    const list = document.createElement('div');
-    list.className = 'output-line';
-    list.textContent = matches.join('   ');
-    outputEl.append(echo, list);
-    anchorEl = null;
-    followOutput();
+// ---------------- reading view: zoom in; on phones the screen then takes over ----------------
+const bar = document.getElementById('bar'), backdrop = document.getElementById('backdrop');
+document.getElementById('bar-eject').addEventListener('click', () => eject());
+async function enterReader(d) {
+  document.getElementById('bar-label').textContent = d.label + '.dsk';
+  await goView('screen', 850);
+  bar.classList.add('on');
+  if (tall) {
+    const r = screenEl.getBoundingClientRect();
+    document.body.appendChild(screenEl);
+    screenEl.classList.add('reader'); backdrop.classList.add('on');
+    const f = screenEl.getBoundingClientRect();
+    await screenEl.animate([
+      { transform: `translate(${r.left - f.left}px, ${r.top - f.top}px) scale(${r.width / f.width}, ${r.height / f.height})`, transformOrigin: '0 0' },
+      { transform: 'none', transformOrigin: '0 0' },
+    ], { duration: 320 * timeScale, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished;
   }
 }
-inputEl.addEventListener('keydown', e => {
-  if (e.key === 'Tab') { e.preventDefault(); complete(); }
-  else if (e.key === 'ArrowUp' && cmdHistory.length) {
-    e.preventDefault();
-    histIdx = Math.max(0, histIdx - 1);
-    inputEl.value = cmdHistory[histIdx];
-  } else if (e.key === 'ArrowDown' && cmdHistory.length) {
-    e.preventDefault();
-    histIdx = Math.min(cmdHistory.length, histIdx + 1);
-    inputEl.value = cmdHistory[histIdx] ?? '';
-  } else if (e.key === 'Enter' && inputEl.value.trim() !== '') {
-    const cmd = inputEl.value.trim();
-    cmdHistory.push(cmd);
-    histIdx = cmdHistory.length;
-    inputEl.value = '';
-    const page = pageByCmd(cmd);
-    if (page && location.hash !== '#' + page.id) history.pushState(null, '', '#' + page.id);
-    exec(cmd, { echoInstantly: true });
+async function leaveReader() {
+  bar.classList.remove('on');
+  if (screenEl.classList.contains('reader')) {
+    await screenEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 * timeScale }).finished;
+    screenEl.classList.remove('reader'); backdrop.classList.remove('on');
+    screenEl.style.opacity = '';
   }
+  await goView('desk', 750);
+}
+
+// ---------------- insert / eject ----------------
+const PRE = new THREE.Vector3(SLOT.x, SLOT.y, FRONT + DL / 2 + 0.035);  // lined up in front of the slot
+const IN = new THREE.Vector3(SLOT.x, SLOT.y, FRONT - DL / 2 - 0.01);    // fully inside
+const setLed = on => { ledMat.emissive.set(on ? '#7dff3a' : '#000000'); ledMat.emissiveIntensity = on ? 2.5 : 0; ledMat.color.set(on ? '#9dff6a' : '#4a4536'); };
+const flapOpen = t => { flap.position.z = FRONT + 0.0006 - t * 0.003; flap.scale.y = 1 - t * 0.6; };
+
+async function flyToSlot(m, fromPos, fromYaw, fromRoll = 0) {
+  const lift = fromPos.clone().lerp(PRE, 0.45); lift.y = Math.max(fromPos.y, PRE.y) + 0.12;
+  await tween(700, t => {
+    const k = ease.inOut(t);
+    m.position.copy(bez(fromPos, lift, PRE, k));
+    m.rotation.set(0, fromYaw + (0 - fromYaw) * k, fromRoll * (1 - k) + Math.sin(k * Math.PI) * 0.18);
+  });
+  await tween(160, () => {}); // a beat, lined up
+  clack();
+  await tween(420, t => {
+    const k = ease.inOut(t);
+    m.position.lerpVectors(PRE, IN, k);
+    flapOpen(Math.min(1, t * 4));
+  });
+  flapOpen(0);
+  m.visible = false;
+}
+async function eject() {
+  if (!loaded || busy) return;
+  busy = true;
+  const m = loaded; loaded = null;
+  setLed(false);
+  screenEl.innerHTML = '';
+  await leaveReader();
+  clack();
+  m.visible = true;
+  await tween(380, t => { const k = ease.out(t); m.position.lerpVectors(IN, PRE, k); flapOpen(1 - k); });
+  flapOpen(0);
+  const { pos, yaw } = m.userData.home;
+  const lift = PRE.clone().lerp(pos, 0.55); lift.y = PRE.y + 0.12;
+  await tween(700, t => {
+    const k = ease.inOut(t);
+    m.position.copy(bez(PRE, lift, pos, k));
+    m.rotation.set(0, yaw * k, -Math.sin(k * Math.PI) * 0.15);
+  });
+  idleScreen();
+  history.replaceState(null, '', location.pathname);
+  busy = false;
+}
+async function insert(m, from = null) {
+  if (busy || loaded === m) { if (from) await goHome(m); return; }
+  if (loaded) await eject();
+  busy = true;
+  await flyToSlot(m, from ? from.pos : m.position.clone(), from ? from.yaw : m.rotation.y, from ? m.rotation.z : 0);
+  loaded = m;
+  setLed(true);
+  history.replaceState(null, '', '#' + m.userData.d.id);
+  const reading = readDisk(m.userData.d);
+  await enterReader(m.userData.d);
+  await reading;
+  setLed(false);
+  busy = false;
+}
+async function goHome(m) {
+  const from = m.position.clone(), yaw0 = m.rotation.y, roll0 = m.rotation.z;
+  const { pos, yaw } = m.userData.home;
+  await tween(350, t => { const k = ease.out(t); m.position.lerpVectors(from, pos, k); m.rotation.set(0, yaw0 + (yaw - yaw0) * k, roll0 * (1 - k)); });
+}
+
+// ---------------- picking, dragging ----------------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.07);
+function pick(e, objs) {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects(objs, false)[0];
+}
+const canvas = renderer.domElement;
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (busy) return;
+  if (pick(e, [ejectBtn, slotMesh, flap])) { eject(); return; }
+  const hit = pick(e, disks.filter(m => m !== loaded && m.visible));
+  if (!hit) return;
+  drag = { m: hit.object, x: e.clientX, y: e.clientY, moved: false, offset: null };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) {
+    canvas.style.cursor = (!busy && pick(e, [...disks, ejectBtn, slotMesh])) ? 'pointer' : 'default';
+    return;
+  }
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const p = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(dragPlane, p)) return;
+  if (!drag.moved) { drag.moved = true; drag.offset = drag.m.position.clone().setY(0.07).sub(p); }
+  const target = p.add(drag.offset);
+  const dx = target.x - drag.m.position.x;
+  drag.m.position.lerp(target, 0.6);
+  drag.m.rotation.z = THREE.MathUtils.clamp(-dx * 40, -0.35, 0.35);
+});
+canvas.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const { m, moved } = drag; drag = null;
+  if (!moved) { insert(m); return; }
+  const p = m.position;
+  const tall = innerWidth < innerHeight;
+  const nearComputer = Math.abs(p.x) < W / 2 + 0.12 && p.z < FRONT + (tall ? 0.06 : 0.22);
+  if (nearComputer) insert(m, { pos: p.clone(), yaw: m.rotation.y });
+  else goHome(m);
+});
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const m = disks.find(x => x.userData.d.key === e.key);
+  if (m) insert(m);
+  if (e.key === 'Escape') eject();
 });
 
-// ---- Start: open the page in the URL (#papers etc.), else the intro ----
-window.addEventListener('DOMContentLoaded', () => {
-  let saved = null;
-  try { saved = localStorage.getItem('crt-warp'); } catch {}
-  setWarp(saved !== '0');
-  fitLines();
-  layoutGutter();
-  const page = pageById(location.hash.slice(1));
-  exec(page ? page.cmd : 'cat intro.txt');
+// gentle parallax: the camera drifts a little with the pointer
+let par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
+addEventListener('pointermove', e => { parT = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; });
+
+// ---------------- loop ----------------
+renderer.setAnimationLoop(now => {
+  for (const tw of [...tweens]) {
+    const t = Math.min(1, (now - tw.t0) / tw.ms);
+    tw.fn(t);
+    if (t >= 1) { tweens.delete(tw); tw.res(); }
+  }
+  par.x += (parT.x - par.x) * 0.05; par.y += (parT.y - par.y) * 0.05;
+  const amt = view === 'screen' || matchMedia('(pointer: coarse)').matches ? 0 : 1;
+  camera.position.copy(cam.pos).add(new THREE.Vector3(par.x * 0.05 * amt, -par.y * 0.03 * amt, 0));
+  camera.lookAt(cam.target);
+  renderer.render(scene, camera);
+  if (!screenEl.classList.contains('reader')) cssRenderer.render(scene, camera);
 });
+
+idleScreen();
+window.__floppy = { slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
+const deep = disks.find(m => '#' + m.userData.d.id === location.hash);
+if (deep) setTimeout(() => insert(deep), 500);
 </script>
-<script src="crt-shell.js"></script>
 </body>
 </html>
