@@ -15,16 +15,13 @@
   #gl, #css { position: fixed; inset: 0; }
 
   #gl canvas { display: block; touch-action: none; }
+  #css { pointer-events: none; }
 
   /* the computer's screen: real HTML placed on the 3D screen */
   .screen {
-    position: fixed; left: 0; top: 0;
-    transform-origin: 0 0;
-    will-change: transform;          /* own GPU layer: WebKit then applies the full perspective mapping */
-    backface-visibility: hidden;
-    width: 480px; height: 360px;
+    width: 480px; height: 360px;     /* set from JS: the size the screen appears at when zoomed in */
+    container-type: size;
     pointer-events: auto;
-    position: relative;
     overflow: hidden;
     border-radius: 22px / 16px;
     background: radial-gradient(ellipse at 50% 45%, #f2f5ee 0%, #dfe5db 70%, #b4bbb0 100%);
@@ -32,16 +29,18 @@
     font: 15px/1.45 Menlo, Monaco, "Courier New", monospace;
     color: #141414;
   }
+  .zoomed .screen::after, .screen.reader::after { background: linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 26%); }
   .screen::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     background:
       linear-gradient(155deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 30%),
       repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 3px);
   }
-  .screen-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; letter-spacing: 1px; padding: 20px; }
-  .screen-msg .big { font-size: 20px; font-weight: 700; letter-spacing: 4px; }
-  .screen-msg .hint { font-size: 13px; opacity: 0.65; max-width: 320px; }
-  .reading { width: 220px; height: 14px; border: 2px solid #141414; padding: 2px; }
+  /* idle / loading messages scale with the screen so they read from the desk view too */
+  .screen-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; letter-spacing: 0.2cqw; padding: 5cqw; font-size: 3.6cqw; }
+  .screen-msg .big { font-size: 6.4cqw; font-weight: 700; letter-spacing: 1cqw; }
+  .screen-msg .hint { font-size: 3.4cqw; opacity: 0.7; max-width: 80cqw; }
+  .reading { width: 48cqw; height: 4cqh; border: 2px solid #141414; padding: 2px; }
   .reading i { display: block; height: 100%; width: 0; background: #141414; }
   .win { position: absolute; inset: 12px; display: flex; flex-direction: column; border: 2px solid #141414; background: #f5f7f1; box-shadow: 4px 4px 0 rgba(0,0,0,0.25); animation: winopen 0.22s steps(4); }
   @keyframes winopen { from { transform: scale(0.2); opacity: 0.4; } }
@@ -56,10 +55,24 @@
   .win-body .term-only, .win-body [data-terminal-only] { display: none; }
   .win-body .btn { display: inline-block; margin-top: 10px; padding: 5px 12px; border: 2px solid #141414; border-radius: 6px; background: #f5f7f1; color: #141414; text-decoration: none; font-weight: 700; box-shadow: 2px 2px 0 #141414; }
 
+  /* phones: once a disk is loaded the screen takes over the display */
+  .backdrop { position: fixed; inset: 0; background: rgba(10,6,3,0.75); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .backdrop.on { opacity: 1; }
+  .screen.reader { position: fixed !important; width: auto !important; height: auto !important; left: 8px; top: 8px; right: 8px; bottom: 62px; transform: none !important; border-radius: 18px; }
+  .bar {
+    position: fixed; left: 50%; bottom: 12px; transform: translate(-50%, 12px);
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 8px 6px 14px; border-radius: 10px;
+    background: rgba(20,14,9,0.82); color: #e8e1cf; font: 13px/1 Menlo, monospace;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+  }
+  .bar.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .bar button { padding: 8px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; background: #e4dcc5; color: #2a2116; font: 700 13px/1 Menlo, monospace; cursor: pointer; }
+  .zoomed .help { opacity: 0; }
   .ui { position: fixed; bottom: 14px; font: 12px/1.4 Menlo, monospace; color: rgba(255,240,210,0.65); }
   .help { left: 16px; }
   .sound { right: 16px; padding: 6px 10px; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; background: rgba(0,0,0,0.35); color: #e8e1cf; cursor: pointer; }
-  @media (max-width: 700px) { .help { display: none; } }
+  @media (max-width: 700px) { .help { display: none; } .zoomed .sound { display: none; } }
 
   .content-data { max-width: 760px; margin: 40px auto; padding: 24px; background: #f5f7f1; font: 14px/1.5 Menlo, monospace; }
   html.js .content-data { display: none; }
@@ -69,7 +82,10 @@
 </head>
 <body>
 <div id="gl"></div>
+<div id="css"></div>
+<div class="backdrop" id="backdrop"></div>
 <div class="screen" id="screen" aria-live="polite"></div>
+<div class="bar" id="bar"><span id="bar-label"></span><button id="bar-eject">⏏ eject</button></div>
 <div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc ejects</div>
 <button class="ui sound" id="sound" aria-pressed="false">♪ sound: off</button>
 
@@ -179,7 +195,7 @@
         <h3>Major Scholarships:</h3>
         <ul>
           <li><a href="https://nserc-crsng.canada.ca/en/funding-opportunity/canada-graduate-research-scholarship-doctoral-program/" class="terminal-link" target="_blank">NSERC CGS-D Scholarship</a> - $120,000 CAD</li>
-          <li><a href="https://frq.gouv.qc.ca/" class="terminal-link" target="_blank">FRQ Doctoral Scholarship</a> (Québec) - offered, declined (can't be held together with the NSERC CGS-D)</li>
+          <li><a href="https://frq.gouv.qc.ca/" class="terminal-link" target="_blank">FRQ Doctoral Scholarship</a> (Québec) - $100,000 CAD (offered, declined: can't be held together with the NSERC CGS-D)</li>
           <li><a href="https://ivado.ca/en/scholarships-and-grants/msc-excellence-scholarships/" class="terminal-link" target="_blank">IVADO M.Sc. Excellence Scholarship</a> - $40,000 CAD</li>
           <li><a href="https://www.nserc-crsng.gc.ca/students-etudiants/pg-cs/cgsm-bescm_eng.asp" class="terminal-link" target="_blank">NSERC CGS-M Grant</a> - $17,500 CAD</li>
           <li><a href="https://www.dal.ca/admissions/money_matters/scholarships_awards/schulich-leaders.html" class="terminal-link" target="_blank">Dalhousie Schulich Scholarship</a> - $41,900 CAD</li>
@@ -238,13 +254,14 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 const DISKS = [
   { id: 'about',      key: '1', label: 'ABOUT',  color: '#2a3550', parts: ['about', 'research', 'education'] },
   { id: 'papers',     key: '2', label: 'PAPERS', color: '#1f1f22', parts: ['papers'] },
   { id: 'experience', key: '3', label: 'WORK',   color: '#7a2e2a', parts: ['experience', 'teaching', 'timeline'] },
   { id: 'awards',     key: '4', label: 'AWARDS', color: '#2f5a3a', parts: ['awards', 'leadership'] },
-  { id: 'contact',    key: '5', label: 'HELLO',  color: '#5b5f66', parts: ['contact'] },
+  { id: 'contact',    key: '5', label: 'CONTACT', color: '#5b5f66', parts: ['contact'] },
   { id: 'cv',         key: '6', label: 'CV',     color: '#c9b98f', parts: null },
 ];
 
@@ -264,6 +281,9 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 document.getElementById('gl').appendChild(renderer.domElement);
+const cssRenderer = new CSS3DRenderer();
+cssRenderer.domElement.style.pointerEvents = 'none';
+document.getElementById('css').appendChild(cssRenderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#2a1c12');
@@ -361,21 +381,15 @@ ejectBtn.position.set(SLOT.x + SLOT.w / 2 - 0.008, SLOT.y + 0.014, FRONT + 0.001
 
 // the HTML screen, glued to the tube
 const screenEl = document.getElementById('screen');
-// Each frame the screen's four 3D corners are projected with the WebGL camera and the flat HTML
-// screen is mapped onto them with one perspective (homography) transform: same maths in every browser.
 const SZ = SCR.w * 360 / 480 / 2, SZW = SCR.w / 2, SZZ = FRONT + 0.0085;
 const corners3d = [[-SZW, SZ], [SZW, SZ], [-SZW, -SZ], [SZW, -SZ]].map(([x, y]) => new THREE.Vector3(x, SCR.y + y, SZZ)); // TL TR BL BR
-const adj = m => [m[4]*m[8]-m[5]*m[7], m[2]*m[7]-m[1]*m[8], m[1]*m[5]-m[2]*m[4], m[5]*m[6]-m[3]*m[8], m[0]*m[8]-m[2]*m[6], m[2]*m[3]-m[0]*m[5], m[3]*m[7]-m[4]*m[6], m[1]*m[6]-m[0]*m[7], m[0]*m[4]-m[1]*m[3]];
-const mm = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s = 0; for (let k = 0; k < 3; k++) s += a[3*i+k] * b[3*k+j]; c[3*i+j] = s; } return c; };
-const mv = (m, v) => [m[0]*v[0]+m[1]*v[1]+m[2]*v[2], m[3]*v[0]+m[4]*v[1]+m[5]*v[2], m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
-function basis(p) { const m = [p[0], p[2], p[4], p[1], p[3], p[5], 1, 1, 1]; const v = mv(adj(m), [p[6], p[7], 1]); return mm(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]); }
-function placeScreen() {
-  const pts = [];
-  for (const c of corners3d) { const v = c.clone().project(camera); pts.push((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight); }
-  const t = mm(basis(pts), adj(basis([0, 0, 480, 0, 0, 360, 480, 360])));
-  for (let i = 0; i < 9; i++) t[i] /= t[8];
-  screenEl.style.transform = `matrix3d(${t[0]},${t[3]},0,${t[6]},${t[1]},${t[4]},0,${t[7]},0,0,1,0,${t[2]},${t[5]},0,${t[8]})`;
-}
+let EW = 480, EH = 360;   // the screen element's CSS size (set to its on-screen size in the reading view)
+const project = (v3, cam) => { const v = v3.clone().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+const screenObj = new CSS3DObject(screenEl);
+screenEl.style.userSelect = 'text';   // CSS3DObject turns selection off; we want the text selectable
+screenObj.position.set(0, SCR.y, SZZ);
+scene.add(screenObj);
+let camMoving = false;
 
 // ---------------- disks ----------------
 const DW = 0.09, DT = 0.0045, DL = 0.094;   // width, thickness, length (shutter end first)
@@ -411,6 +425,12 @@ const disks = DISKS.map((d, i) => {
   return m;
 });
 
+// ---------------- animation helpers ----------------
+const ease = { inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t };
+const tweens = new Set();
+let timeScale = 1; // >1 slows every animation (testing)
+function tween(ms, fn) { return new Promise(res => tweens.add({ t0: performance.now(), ms: ms * timeScale, fn, res })); }
+
 // ---------------- camera framing ----------------
 function layoutDisks(tall) {
   disks.forEach(m => {
@@ -420,22 +440,68 @@ function layoutDisks(tall) {
     if (m !== loaded && !busy) { m.position.copy(home.pos); m.rotation.set(0, home.yaw, 0); }
   });
 }
-function frame() {
-  const w = innerWidth, h = innerHeight, aspect = w / h;
-  layoutDisks(aspect < 1);
-  renderer.setSize(w, h);
-  camera.aspect = aspect;
-  if (aspect >= 1) { camera.fov = 30; camera.position.set(0.5, 0.52, 1.22); camera.lookAt(0.17, 0.17, 0.08); }
-  else { camera.fov = 38; camera.position.set(0.3, 0.95, 1.6); camera.lookAt(0.0, 0.17, 0.2); }
-  camera.updateProjectionMatrix();
-  baseCam = { pos: camera.position.clone(), quat: camera.quaternion.clone() };
+// Fit a camera looking along `dir` so that every point lands inside the viewport (with `margin`, in NDC).
+const fitCam = new THREE.PerspectiveCamera();
+function fitView(points, dir, margin) {
+  fitCam.fov = camera.fov; fitCam.aspect = camera.aspect; fitCam.near = 0.01; fitCam.far = 20; fitCam.updateProjectionMatrix();
+  const target = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  const d = dir.clone().normalize();
+  let dist = 1;
+  for (let pass = 0; pass < 3; pass++) {
+    let lo = 0.05, hi = 12;
+    for (let i = 0; i < 40; i++) {
+      dist = (lo + hi) / 2;
+      fitCam.position.copy(target).addScaledVector(d, dist); fitCam.lookAt(target); fitCam.updateMatrixWorld();
+      const m = Math.max(...points.map(p => { const v = p.clone().project(fitCam); return Math.max(Math.abs(v.x), Math.abs(v.y)); }));
+      if (m > 1 - margin) lo = dist; else hi = dist;
+    }
+    dist = hi;
+    // re-centre: pan so the points' projected bounds are centred
+    fitCam.position.copy(target).addScaledVector(d, dist); fitCam.lookAt(target); fitCam.updateMatrixWorld();
+    const ps = points.map(p => p.clone().project(fitCam));
+    const cx = (Math.min(...ps.map(v => v.x)) + Math.max(...ps.map(v => v.x))) / 2, cy = (Math.min(...ps.map(v => v.y)) + Math.max(...ps.map(v => v.y))) / 2;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(fitCam.fov / 2)) * dist, halfW = halfH * fitCam.aspect;
+    const right = new THREE.Vector3().setFromMatrixColumn(fitCam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(fitCam.matrixWorld, 1);
+    target.addScaledVector(right, cx * halfW).addScaledVector(up, cy * halfH);
+  }
+  return { pos: target.clone().addScaledVector(d, dist), target };
 }
-let baseCam, loaded = null, busy = false; frame(); addEventListener('resize', frame);
+const boxPts = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap(x => [y0, y1].flatMap(y => [z0, z1].map(z => new THREE.Vector3(x, y, z))));
+let tall = false, view = 'desk', views = {}, cam = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+function computeViews() {
+  const diskPts = disks.flatMap(m => { const p = m.userData.home.pos; return boxPts(p.x - 0.055, p.x + 0.055, 0, 0.01, p.z - 0.055, p.z + 0.055); });
+  const pcPts = boxPts(-W / 2, W / 2, 0, FOOT + H, -D / 2, FRONT);
+  views.desk = fitView([...pcPts, ...diskPts], tall ? new THREE.Vector3(0.22, 0.62, 1) : new THREE.Vector3(0.3, 0.33, 1), tall ? 0.04 : 0.06);
+  // reading view: almost straight on, the screen (plus a sliver of bezel) filling the window
+  const scrPts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => new THREE.Vector3(sx * (SZW + 0.012), SCR.y + sy * (SZ + 0.012), SZZ));
+  views.screen = fitView(scrPts, new THREE.Vector3(0.1, 0.07, 1), tall ? 0.0 : 0.07);
+  // lay the HTML screen out at the size it appears in the reading view, so text is crisp there
+  fitCam.position.copy(views.screen.pos); fitCam.lookAt(views.screen.target); fitCam.updateMatrixWorld();
+  const P = corners3d.map(c => project(c, fitCam));             // same bounding box placeScreen() uses
+  const x0 = Math.min(...P.map(q => q[0])), x1 = Math.max(...P.map(q => q[0])), y0 = Math.min(...P.map(q => q[1])), y1 = Math.max(...P.map(q => q[1]));
+  const k = Math.min(1, 1600 / (x1 - x0));                       // cap very large screens
+  EW = Math.round(Math.max(360, (x1 - x0) * k)); EH = Math.round(EW * 0.75);
+  screenEl.style.width = EW + 'px'; screenEl.style.height = EH + 'px';
+  screenObj.scale.setScalar(SCR.w / EW);
+}
+function frame() {
+  const w = innerWidth, h = innerHeight;
+  tall = w / h < 0.85;
+  layoutDisks(tall);
+  renderer.setSize(w, h); cssRenderer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = tall ? 36 : 30; camera.updateProjectionMatrix();
+  computeViews();
+  cam.pos.copy(views[view].pos); cam.target.copy(views[view].target);
+}
+let loaded = null, busy = false; frame(); addEventListener('resize', frame);
+function goView(name, ms = 800) {
+  view = name;
+  document.body.classList.toggle('zoomed', name === 'screen');
+  const p0 = cam.pos.clone(), t0 = cam.target.clone(), { pos, target } = views[name];
+  camMoving = true;
+  return tween(ms, t => { const k = ease.inOut(t); cam.pos.lerpVectors(p0, pos, k); cam.target.lerpVectors(t0, target, k); }).then(() => { camMoving = false; });
+}
 
-// ---------------- animation helpers ----------------
-const ease = { inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t };
-const tweens = new Set();
-function tween(ms, fn) { return new Promise(res => tweens.add({ t0: performance.now(), ms, fn, res })); }
 const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
 
 // ---------------- sound (synthesised, off by default) ----------------
@@ -460,7 +526,7 @@ function grind(ms) {
 }
 
 // ---------------- screen states ----------------
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, ms * timeScale));
 function idleScreen() {
   screenEl.innerHTML = `<div class="screen-msg"><div class="big">INSERT A DISK</div>
     <div class="hint">Aristides Milios — ML Ph.D. student, Mila / Université de Montréal</div>
@@ -479,6 +545,34 @@ async function readDisk(d) {
   screenEl.querySelector('.reading i').animate([{ width: '0%' }, { width: '100%' }], { duration: 900, easing: 'steps(12)', fill: 'forwards' });
   grind(900); await wait(950);
   screenEl.innerHTML = `<div class="win"><div class="win-title"><span>${d.label}</span><span>${d.id}.dsk</span></div><div class="win-body">${diskContent(d)}</div></div>`;
+}
+
+// ---------------- reading view: zoom in; on phones the screen then takes over ----------------
+const bar = document.getElementById('bar'), backdrop = document.getElementById('backdrop');
+document.getElementById('bar-eject').addEventListener('click', () => eject());
+async function enterReader(d) {
+  document.getElementById('bar-label').textContent = d.label + '.dsk';
+  await goView('screen', 850);
+  bar.classList.add('on');
+  if (tall) {
+    const r = screenEl.getBoundingClientRect();
+    document.body.appendChild(screenEl);
+    screenEl.classList.add('reader'); backdrop.classList.add('on');
+    const f = screenEl.getBoundingClientRect();
+    await screenEl.animate([
+      { transform: `translate(${r.left - f.left}px, ${r.top - f.top}px) scale(${r.width / f.width}, ${r.height / f.height})`, transformOrigin: '0 0' },
+      { transform: 'none', transformOrigin: '0 0' },
+    ], { duration: 320 * timeScale, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished;
+  }
+}
+async function leaveReader() {
+  bar.classList.remove('on');
+  if (screenEl.classList.contains('reader')) {
+    await screenEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 * timeScale }).finished;
+    screenEl.classList.remove('reader'); backdrop.classList.remove('on');
+    screenEl.style.opacity = '';
+  }
+  await goView('desk', 750);
 }
 
 // ---------------- insert / eject ----------------
@@ -508,8 +602,10 @@ async function eject() {
   if (!loaded || busy) return;
   busy = true;
   const m = loaded; loaded = null;
-  setLed(false); clack();
+  setLed(false);
   screenEl.innerHTML = '';
+  await leaveReader();
+  clack();
   m.visible = true;
   await tween(380, t => { const k = ease.out(t); m.position.lerpVectors(IN, PRE, k); flapOpen(1 - k); });
   flapOpen(0);
@@ -532,7 +628,9 @@ async function insert(m, from = null) {
   loaded = m;
   setLed(true);
   history.replaceState(null, '', '#' + m.userData.d.id);
-  await readDisk(m.userData.d);
+  const reading = readDisk(m.userData.d);
+  await enterReader(m.userData.d);
+  await reading;
   setLed(false);
   busy = false;
 }
@@ -605,14 +703,15 @@ renderer.setAnimationLoop(now => {
     if (t >= 1) { tweens.delete(tw); tw.res(); }
   }
   par.x += (parT.x - par.x) * 0.05; par.y += (parT.y - par.y) * 0.05;
-  camera.position.copy(baseCam.pos).add(new THREE.Vector3(par.x * 0.06, -par.y * 0.04, 0));
-  camera.quaternion.copy(baseCam.quat);
+  const amt = view === 'screen' || matchMedia('(pointer: coarse)').matches ? 0 : 1;
+  camera.position.copy(cam.pos).add(new THREE.Vector3(par.x * 0.05 * amt, -par.y * 0.03 * amt, 0));
+  camera.lookAt(cam.target);
   renderer.render(scene, camera);
-  placeScreen();
+  if (!screenEl.classList.contains('reader')) cssRenderer.render(scene, camera);
 });
 
 idleScreen();
-window.__floppy = { insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
+window.__floppy = { slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
 const deep = disks.find(m => '#' + m.userData.d.id === location.hash);
 if (deep) setTimeout(() => insert(deep), 500);
 </script>
