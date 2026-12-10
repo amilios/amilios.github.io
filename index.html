@@ -91,7 +91,13 @@
   .win-body p, .win-body ul { margin: 0 0 10px; }
   .win-body ul { padding-left: 18px; }
   .win-body li { margin-bottom: 5px; }
-  .win-body a { color: #141414; }
+  .win-body a { color: #141414; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 2px; }
+  /* old-Mac highlight: links invert on hover / keyboard focus / tap */
+  .win-body a:hover, .win-body a:focus-visible, .win-body a:active {
+    background: #141414; color: #f5f7f1; text-decoration: none; outline: none;
+    box-shadow: 0 0 0 2px #141414;   /* a little padding without shifting the text */
+  }
+  .win-body a.btn:hover, .win-body a.btn:focus-visible, .win-body a.btn:active { box-shadow: 2px 2px 0 #141414; }
   .win-body .term-only, .win-body [data-terminal-only] { display: none; }
   .win-body .btn { display: inline-block; margin-top: 10px; padding: 5px 12px; border: 2px solid #141414; border-radius: 6px; background: #f5f7f1; color: #141414; text-decoration: none; font-weight: 700; box-shadow: 2px 2px 0 #141414; }
 
