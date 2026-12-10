@@ -237,7 +237,7 @@
     flex-direction: column;
     padding: 1.25rem 1.5rem;
     overflow-y: auto;
-    text-shadow: 0 0 2px rgba(0,255,127,0.85), 0 0 9px rgba(0,255,127,0.35);
+    text-shadow: 0 0 3px rgba(0,255,127,0.75);
     animation: monitor-on 0.8s ease-out;
     scrollbar-width: thin;
     scrollbar-color: rgba(0,255,127,0.5) transparent;
@@ -272,6 +272,7 @@
     overflow-y: auto;
     line-height: 1.25;
     scroll-behavior: auto;
+    contain: content;       /* typing only re-lays-out this box */
     scrollbar-width: thin;
     scrollbar-color: rgba(0,255,127,0.5) transparent;
   }
@@ -859,8 +860,14 @@ let skipping = false;   // when true, the rest of the current output appears ins
 let busy = null;        // promise of the command currently running
 let anchorEl = null;    // current command's echo line: auto-scroll never pushes it off the top
 
+// Typing runs on a frame clock: each screen refresh adds however many characters are due
+// (same speed as before), so the page re-renders once per frame instead of once per character.
+const CHAR_MS = 3.8, LINE_MS = 50;
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
 async function typeText(text, container) {
   const lines = text.split('\n');
+  let debt = 0, last = performance.now();
+  const tick = async () => { await nextFrame(); const now = performance.now(); debt += now - last; last = now; };
   const typingCursor = document.createElement('span');
   typingCursor.className = 'cursor';
   typingCursor.style.marginLeft = '0px';
@@ -874,10 +881,15 @@ async function typeText(text, container) {
       const tmp = document.createElement('div');
       tmp.innerHTML = line;
       const plain = tmp.textContent;
-      for (let i = 0; i < plain.length && !skipping; i++) {
-        lineEl.textContent += plain.charAt(i);
+      const textNode = lineEl.appendChild(document.createTextNode(''));
+      let i = 0;
+      while (i < plain.length && !skipping) {
+        await tick();
+        const n = Math.max(1, Math.floor(debt / CHAR_MS));
+        debt = Math.max(0, debt - n * CHAR_MS);
+        i = Math.min(plain.length, i + n);
+        textNode.data = plain.slice(0, i);
         followOutput();
-        await sleep(1 + Math.random() * 2);
       }
       typingCursor.remove();
     }
@@ -885,7 +897,7 @@ async function typeText(text, container) {
     lineEl.innerHTML = line;
     if (n < lines.length - 1) container.appendChild(document.createTextNode('\n'));
     followOutput();
-    if (!skipping) await sleep(50);
+    if (!skipping) { debt -= LINE_MS; while (debt < 0 && !skipping) await tick(); }
   }
 }
 
