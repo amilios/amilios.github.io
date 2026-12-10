@@ -423,7 +423,7 @@ let photo;
     g.fillStyle = sheen; g.fillRect(w * 0.08, w * 0.08, w * 0.84, w * 0.84);
     tex.needsUpdate = true;
   };
-  img.src = 'profile.jpg';
+  img.src = 'profile.jpg?v=2';   // bump when the photo changes, so cached copies are skipped
   photo = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
   photo.position.set(-0.019, FOOT + 0.083, FRONT + 0.0012); photo.rotation.z = 0.07;
   photo.castShadow = true; computer.add(photo);
