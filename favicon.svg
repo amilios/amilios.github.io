@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 3.5" floppy: navy body, metal shutter, paper label -->
+  <path d="M6 4h46l8 8v44a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 2-4z" fill="#2a3550"/>
+  <rect x="17" y="4" width="30" height="20" rx="1.5" fill="#c9ced3"/>
+  <rect x="36" y="7" width="6" height="14" rx="1" fill="#2a2a2a"/>
+  <rect x="11" y="31" width="42" height="25" rx="2" fill="#fbfaf4"/>
+  <rect x="11" y="31" width="42" height="4" fill="#e2554f"/>
+  <rect x="15" y="41" width="34" height="2.5" rx="1.2" fill="#1c2a6a"/>
+  <rect x="15" y="48" width="24" height="2.5" rx="1.2" fill="#1c2a6a"/>
+</svg>
