@@ -273,6 +273,7 @@
     line-height: 1.25;
     scroll-behavior: auto;
     contain: content;       /* typing only re-lays-out this box */
+    padding-bottom: 1.25em; /* lets the last line scroll fully into view on the line grid */
     scrollbar-width: thin;
     scrollbar-color: rgba(0,255,127,0.5) transparent;
   }
@@ -303,7 +304,10 @@
 
   .photo-gutter { float: right; width: 0; height: 0; } /* sized in JS to the photo's overlap */
   .output-line { white-space: pre-wrap; margin: 0.25rem 0; }
-  .prompt-line { display: flex; align-items: center; margin: 0.5rem 0; }
+  .prompt-line { display: flex; align-items: center; margin: 0; }
+  /* JS terminal: every row sits on one line grid (1.25em) so scrolling never cuts a line in half */
+  html.js .terminal-content .output-line { margin: 0; }
+  html.js .terminal-content .prompt-line { height: 1.25em; margin-top: 1.25em; }
   .prompt { margin-right: 0.5rem; }
   .input-wrap { position: relative; flex: 1; min-width: 0; }
   .input {
@@ -329,6 +333,7 @@
   /* one-line function-key menu, like an old TUI */
   .fkeys {
     flex-shrink: 0;
+    margin-top: auto !important; /* leftover part-line of space goes above the menu */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -427,6 +432,7 @@
     .tape-top-left { top: -7px; left: -8px; width: 32px; height: 12px; }
     .tape-bottom-right { bottom: -7px; right: -8px; width: 32px; height: 12px; }
     .terminal-content { padding-top: 4px; }
+    html.js .terminal-content { padding-top: 0; margin-top: 4px; }
     .fkeys { flex-wrap: nowrap; overflow-x: auto; gap: 0.9rem; padding-bottom: 2px; scrollbar-width: none; }
     .fkeys-hint { display: none; }
   }
@@ -981,13 +987,30 @@ document.addEventListener('click', e => {
 
 // ---- Scrolling: follow output a line at a time; stop once the command reaches the top ----
 const lineHeight = () => parseFloat(getComputedStyle(scroller).lineHeight) || 20;
+// The output area is a whole number of lines tall and always scrolls by whole lines,
+// so the line above the menu is never cut in half.
+function onGrid(y, round = Math.round) {
+  const lh = lineHeight();
+  const o = outputEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+  return Math.max(0, o + round((y - o) / lh - 0.001) * lh);
+}
+function fitLines() {
+  scroller.style.flex = ''; scroller.style.height = '';
+  const lh = lineHeight(), avail = scroller.clientHeight - 6; // keep a small gap above the menu
+  if (!lh || avail <= 0) return;
+  scroller.style.flex = '0 0 auto';
+  scroller.style.boxSizing = 'border-box';  // visible height = exactly N lines
+  scroller.style.height = Math.max(lh, Math.floor(avail / lh) * lh) + 'px';
+}
 function followOutput() {
-  const bottom = scroller.scrollHeight - scroller.clientHeight;
+  // the first grid position that shows the last line in full (padding-bottom adds one spare line)
+  const raw = scroller.scrollHeight - scroller.clientHeight - lineHeight();
+  const bottom = raw > 0 ? onGrid(raw, Math.ceil) : 0;
   let target = bottom;
   if (anchorEl && anchorEl.isConnected) {
-    const top = anchorEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 4;
+    const top = onGrid(anchorEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop, Math.floor);
     if (bottom > top) {
-      target = Math.max(0, top);
+      target = top;
       if (busy) skipping = true; // the screen is full: show the rest instantly
     }
   }
@@ -1000,8 +1023,12 @@ scroller.addEventListener('wheel', e => {
   const lh = lineHeight();
   wheelAcc += e.deltaMode === 1 ? e.deltaY * lh : e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY;
   const lines = Math.trunc(wheelAcc / lh);
-  if (lines) { scroller.scrollTop += lines * lh; wheelAcc -= lines * lh; }
+  if (lines) { scroller.scrollTop = onGrid(scroller.scrollTop) + lines * lh; wheelAcc -= lines * lh; }
 }, { passive: false });
+scroller.addEventListener('scrollend', () => {
+  const y = onGrid(scroller.scrollTop);
+  if (Math.abs(y - scroller.scrollTop) > 0.5) scroller.scrollTop = y;
+});
 
 // ---- Text flows around the photo where it covers the screen ----
 function layoutGutter() {
@@ -1014,7 +1041,7 @@ function layoutGutter() {
   g.style.height = (on ? h : 0) + 'px';
 }
 document.querySelector('.terminal-container').addEventListener('animationend', layoutGutter);
-window.addEventListener('resize', layoutGutter);
+window.addEventListener('resize', () => { fitLines(); layoutGutter(); });
 
 // ---- Curved CRT: one barrel lens over the whole monitor ----
 // Every point of the monitor (case, bezel, screen text) is shown displaced by the same
@@ -1256,6 +1283,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let saved = null;
   try { saved = localStorage.getItem('crt-warp'); } catch {}
   setWarp(saved !== '0');
+  fitLines();
   layoutGutter();
   const page = pageById(location.hash.slice(1));
   exec(page ? page.cmd : 'cat intro.txt');
