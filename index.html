@@ -52,7 +52,7 @@
   #gl, #css { position: fixed; inset: 0; }
 
   #gl canvas { display: block; touch-action: none; }
-  #css { pointer-events: none; }
+  #css { pointer-events: none; overflow: hidden; }
 
   /* the computer's screen: real HTML placed on the 3D screen */
   .screen {
@@ -407,6 +407,30 @@ const front = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, 0.15), new THREE.
   }),
 }));
 front.position.set(0, FOOT + 0.095, FRONT + 0.0008); computer.add(front);
+// polaroid of me, taped between the speaker vents and the drive
+{
+  const PW = 0.05, PH = 0.06;
+  const tex = canvasTex(500, 600, (g, w, h) => {
+    g.fillStyle = '#f7f5ee'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2b2b2b'; g.fillRect(w * 0.08, w * 0.08, w * 0.84, w * 0.84);
+  });
+  const img = new Image();
+  img.onload = () => {
+    const c = tex.image, g = c.getContext('2d'), w = c.width, h = c.height;
+    g.drawImage(img, w * 0.08, w * 0.08, w * 0.84, w * 0.84);
+    const sheen = g.createLinearGradient(0, 0, w, h); sheen.addColorStop(0, 'rgba(255,255,255,0.12)'); sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    g.fillStyle = sheen; g.fillRect(w * 0.08, w * 0.08, w * 0.84, w * 0.84);
+    tex.needsUpdate = true;
+  };
+  img.src = 'profile.jpg';
+  const photo = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.0006), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+  photo.position.set(-0.019, FOOT + 0.083, FRONT + 0.0012); photo.rotation.z = 0.07;
+  photo.castShadow = true; computer.add(photo);
+  const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.009), new THREE.MeshStandardMaterial({ color: '#efe6c4', transparent: true, opacity: 0.72, roughness: 0.4 }));
+  tape.position.set(0, PH / 2 - 0.001, 0.0005); tape.rotation.z = -0.12; photo.add(tape);
+  photo.userData.alt = 'Photo of Aristides Milios';
+}
+
 // the slot: an open dark box; disks pass through its face and are hidden behind it
 const slotMesh = new THREE.Mesh(new THREE.BoxGeometry(SLOT.w, SLOT.h, 0.004), new THREE.MeshStandardMaterial({ color: '#0d0c0a', roughness: 0.9 }));
 slotMesh.position.set(SLOT.x, SLOT.y, FRONT); computer.add(slotMesh);
@@ -426,8 +450,31 @@ let EW = 480, EH = 360;   // the screen element's CSS size (set to its on-screen
 const project = (v3, cam) => { const v = v3.clone().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
 const screenObj = new CSS3DObject(screenEl);
 screenEl.style.userSelect = 'text';   // CSS3DObject turns selection off; we want the text selectable
-screenObj.position.set(0, SCR.y, SZZ);
-scene.add(screenObj);
+// The CSS layer gets its own scene and camera at 1000x scale: in metres the numbers handed to the
+// browser's 3D compositor are tiny, and iOS Safari loses precision on them (the screen drifted off the tube).
+const CSS_K = 1000;
+const cssScene = new THREE.Scene(), cssCam = new THREE.PerspectiveCamera();
+screenObj.position.set(0, SCR.y, SZZ).multiplyScalar(CSS_K);
+cssScene.add(screenObj);
+// WebKit (Safari, every iPhone browser) mis-composites the renderer's nested perspective container,
+// so there the screen gets a plain 2D transform fitted to its projected corners. Chrome/Firefox keep the renderer.
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent);
+const cssHost = document.getElementById('css');
+function renderCss() {
+  cssCam.fov = camera.fov; cssCam.aspect = camera.aspect; cssCam.near = camera.near * CSS_K; cssCam.far = camera.far * CSS_K;
+  cssCam.updateProjectionMatrix();
+  cssCam.position.copy(camera.position).multiplyScalar(CSS_K); cssCam.quaternion.copy(camera.quaternion);
+  cssCam.updateMatrixWorld();
+  if (!WEBKIT) { cssRenderer.render(cssScene, cssCam); return; }
+  if (screenEl.parentNode !== cssHost) cssHost.appendChild(screenEl);
+  // least-squares 2D (affine) fit of the element's corners onto the projected screen corners
+  const [tl, tr, bl, br] = corners3d.map(c => project(c, camera));
+  const ax = ((tr[0] + br[0]) - (tl[0] + bl[0])) / 2, ay = ((tr[1] + br[1]) - (tl[1] + bl[1])) / 2;
+  const bx = ((bl[0] + br[0]) - (tl[0] + tr[0])) / 2, by = ((bl[1] + br[1]) - (tl[1] + tr[1])) / 2;
+  const cx = (tl[0] + tr[0] + bl[0] + br[0]) / 4 - ax / 2 - bx / 2, cy = (tl[1] + tr[1] + bl[1] + br[1]) / 4 - ay / 2 - by / 2;
+  screenEl.style.left = '0'; screenEl.style.top = '0'; screenEl.style.transformOrigin = '0 0';
+  screenEl.style.transform = `matrix(${ax / EW},${ay / EW},${bx / EH},${by / EH},${cx},${cy})`;
+}
 let camMoving = false;
 
 // ---------------- disks ----------------
@@ -521,7 +568,7 @@ function computeViews() {
   const k = Math.min(1, 1600 / (x1 - x0));                       // cap very large screens
   EW = Math.round(Math.max(360, (x1 - x0) * k)); EH = Math.round(EW * 0.75);
   screenEl.style.width = EW + 'px'; screenEl.style.height = EH + 'px';
-  screenObj.scale.setScalar(SCR.w / EW);
+  screenObj.scale.setScalar(SCR.w / EW * CSS_K);
 }
 function frame() {
   const w = innerWidth, h = innerHeight;
@@ -746,7 +793,7 @@ renderer.setAnimationLoop(now => {
   camera.position.copy(cam.pos).add(new THREE.Vector3(par.x * 0.05 * amt, -par.y * 0.03 * amt, 0));
   camera.lookAt(cam.target);
   renderer.render(scene, camera);
-  if (!screenEl.classList.contains('reader')) cssRenderer.render(scene, camera);
+  if (!screenEl.classList.contains('reader')) renderCss();
 });
 
 idleScreen();
