@@ -668,10 +668,16 @@ const setLed = on => { ledMat.emissive.set(on ? '#7dff3a' : '#000000'); ledMat.e
 const flapOpen = t => { flap.position.z = FRONT + 0.0006 - t * 0.003; flap.scale.y = 1 - t * 0.6; };
 
 // bezier control point that keeps the flight out in front of the case (so disks never pass through it)
-const approach = p => new THREE.Vector3(p.x, Math.max(p.y, PRE.y) + 0.12, Math.max(p.z, FRONT + DL / 2 + 0.07));
+const approach = p => new THREE.Vector3(p.x, Math.max(p.y, PRE.y) + 0.15, Math.max(p.z, FRONT + DL / 2 + 0.16));
+// keep the original flight speed: scale 700ms by how much longer the routed path is than the old direct arc
+const curveLen = (a, c, b) => { let L = 0, prev = a; for (let i = 1; i <= 24; i++) { const q = bez(a, c, b, i / 24); L += q.distanceTo(prev); prev = q; } return L; };
+function flightMs(a, b, c) {
+  const direct = a.clone().lerp(b, 0.5); direct.y = Math.max(a.y, b.y) + 0.12;
+  return 700 * curveLen(a, c, b) / curveLen(a, direct, b);
+}
 async function flyToSlot(m, fromPos, fromYaw, fromRoll = 0) {
   const lift = approach(fromPos);
-  await tween(700, t => {
+  await tween(flightMs(fromPos, PRE, lift), t => {
     const k = ease.inOut(t);
     m.position.copy(bez(fromPos, lift, PRE, k));
     m.rotation.set(0, fromYaw + (0 - fromYaw) * k, fromRoll * (1 - k) + Math.sin(k * Math.PI) * 0.18);
@@ -699,7 +705,7 @@ async function eject() {
   flapOpen(0);
   const { pos, yaw } = m.userData.home;
   const lift = approach(pos);
-  await tween(700, t => {
+  await tween(flightMs(PRE, pos, lift), t => {
     const k = ease.inOut(t);
     m.position.copy(bez(PRE, lift, pos, k));
     m.rotation.set(0, yaw * k, -Math.sin(k * Math.PI) * 0.15);
@@ -760,6 +766,9 @@ canvas.addEventListener('pointermove', e => {
   const target = p.add(drag.offset);
   const dx = target.x - drag.m.position.x;
   drag.m.position.lerp(target, 0.6);
+  // never let a dragged disk pass through the computer: keep it in front of the case
+  const keepOut = FRONT + DL / 2 + 0.012;
+  if (Math.abs(drag.m.position.x) < W / 2 + DW / 2 + 0.01 && drag.m.position.z < keepOut) drag.m.position.z = keepOut;
   drag.m.rotation.z = THREE.MathUtils.clamp(-dx * 40, -0.35, 0.35);
 });
 canvas.addEventListener('pointerup', e => {
