@@ -3,64 +3,287 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Aristides</title>
+<script>document.documentElement.classList.add('js');</script>
+<title>Aristides Milios — ML Ph.D. Student at Mila / Université de Montréal</title>
+<meta name="description" content="Aristides Milios is a machine learning Ph.D. student at Mila and Université de Montréal, supervised by Chris Pal. His research focuses on making large language models more reliable: hallucination reduction, uncertainty quantification, and learning to abstain." />
+<meta name="author" content="Aristides Milios" />
+<link rel="canonical" href="https://atmilios.com/" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="Aristides Milios — ML Ph.D. Student at Mila / Université de Montréal" />
+<meta property="og:description" content="Machine learning researcher working on reliable LLMs: hallucination reduction, uncertainty quantification, and learning to abstain." />
+<meta property="og:url" content="https://atmilios.com/" />
+<meta property="og:image" content="https://atmilios.com/profile.jpg" />
+<meta property="profile:first_name" content="Aristides" />
+<meta property="profile:last_name" content="Milios" />
+<meta name="twitter:card" content="summary" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Aristides Milios",
+  "url": "https://atmilios.com/",
+  "image": "https://atmilios.com/profile.jpg",
+  "jobTitle": "Ph.D. Student in Computer Science",
+  "description": "Machine learning researcher working on reliable large language models: hallucination reduction, uncertainty quantification, and learning to abstain.",
+  "affiliation": [
+    { "@type": "ResearchOrganization", "name": "Mila - Quebec AI Institute", "url": "https://mila.quebec/en/" },
+    { "@type": "CollegeOrUniversity", "name": "Université de Montréal", "url": "https://www.umontreal.ca/" }
+  ],
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "McGill University", "url": "https://www.mcgill.ca/" },
+    { "@type": "CollegeOrUniversity", "name": "Dalhousie University", "url": "https://www.dal.ca/" }
+  ],
+  "knowsAbout": ["Machine learning", "Large language models", "Hallucination detection", "Uncertainty quantification", "LLM abstention", "Natural language processing"],
+  "sameAs": [
+    "https://scholar.google.com/citations?user=5sCPodgAAAAJ",
+    "https://github.com/amilios",
+    "https://www.linkedin.com/in/aristidesmilios/"
+  ]
+}
+</script>
 <style>
+  :root {
+    --phosphor: #00ff7f;
+    --case-hi: #e6e1d3;
+    --case: #cfc9b8;
+    --case-lo: #aea794;
+  }
+  ::selection { background: var(--phosphor); color: #000; text-shadow: none; }
   body {
     margin: 0;
-    background-color: #0a0a0a;
-    color: #00ff7f;
-    font-family: monospace;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    min-height: 100vh;
     height: 100vh;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--phosphor);
+    font-family: monospace;
+    /* dim room, lit a little by the screen */
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 42%, rgba(0,255,127,0.07), transparent 70%),
+      radial-gradient(ellipse at 50% 35%, #1c1f1d 0%, #0b0c0b 55%, #050505 100%);
   }
-  .terminal-container {
+
+  /* ================= CRT HARDWARE ================= */
+  .crt {
     position: relative;
     display: flex;
     flex-direction: column;
-    background-color: rgba(0,0,0,0.85);
-    border: 2px solid #00ff7f;
-    width: 70%;
-    max-width: 750px;
-    height: 75%;
-    padding: 1rem;
-    overflow-y: auto;
-    box-shadow: 0 0 20px #00ff7f;
-    animation: monitor-on 0.8s ease-out;
+    width: min(94vw, 980px);
+    height: min(84vh, 780px);
+    padding: 26px 26px 0;
+    box-sizing: border-box;
+    border-radius: 36px 36px 26px 26px;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 38%, rgba(255,255,255,0.16), transparent 70%),
+      linear-gradient(to right, rgba(0,0,0,0.10), transparent 12%, transparent 88%, rgba(0,0,0,0.12)),
+      linear-gradient(165deg, var(--case-hi) 0%, var(--case) 45%, var(--case-lo) 100%);
+    box-shadow:
+      inset 0 3px 2px rgba(255,255,255,0.75),
+      inset 0 -8px 14px rgba(0,0,0,0.28),
+      inset 8px 0 14px rgba(255,255,255,0.18),
+      inset -8px 0 14px rgba(0,0,0,0.16),
+      0 2px 0 #8d8676,
+      0 40px 80px rgba(0,0,0,0.75),
+      0 0 140px rgba(0,255,127,0.06);
   }
-  .scanlines::before {
+  /* sloped bezel walls: mitred borders shaded per side (lit from above) */
+  .crt-recess {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    border: 18px solid;
+    border-color: #857f6f #aaa38f #dcd6c6 #a09985;
+    border-radius: 28px;
+    background: conic-gradient(from -45deg, #857f6f 0 25%, #aaa38f 25% 50%, #dcd6c6 50% 75%, #a09985 75% 100%);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.25), 0 1px 0 2px rgba(255,255,255,0.35);
+  }
+  /* the tube */
+  .crt-bevel {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .crt-recess.sloped { border-color: transparent; background: transparent; }
+  .crt-recess.sloped .crt-bevel { display: block; }
+  .crt-screen {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    overflow: hidden;
+    border-radius: 22px / 26px;
+    background: radial-gradient(ellipse at 50% 45%, #0a2216 0%, #05140b 55%, #010503 100%);
+    box-shadow: 0 0 0 2px #000;
+  }
+  /* glass: scanlines, vignette, reflection, flicker, rolling refresh band */
+  .crt-glass {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse 55% 35% at 28% 12%, rgba(255,255,255,0.075), transparent 70%),
+      radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0.5) 100%),
+      repeating-linear-gradient(to bottom,
+        rgba(0,255,127,0.05) 0, rgba(0,255,127,0.05) 1px,
+        rgba(0,0,0,0.16) 1px, rgba(0,0,0,0.16) 2px,
+        transparent 2px, transparent 3px);
+    box-shadow:
+      inset 0 0 40px rgba(0,0,0,0.45),
+      inset 0 0 6px rgba(0,0,0,0.9),
+      inset 0 2px 1px rgba(255,255,255,0.08);
+    animation: flicker 7s infinite;
+  }
+  .crt-glass::after {
     content: "";
     position: absolute;
-    top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgba(0, 255, 127, 0.05),
-      rgba(0, 255, 127, 0.05) 1px,
-      transparent 2px,
-      transparent 3px
-    );
-    pointer-events: none;
+    right: 0;
+    top: -140px;
+    height: 140px;
+    background: linear-gradient(to bottom, transparent, rgba(0,255,127,0.045), transparent);
+    animation: roll 8s linear infinite;
   }
-  .terminal-content {
+  .crt-chin {
+    flex-shrink: 0;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+  }
+  .crt-badge {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: #77715f;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.65), 0 -1px 0 rgba(0,0,0,0.15);
+  }
+  .crt-badge small { font-weight: 400; letter-spacing: 2px; margin-left: 0.6rem; font-size: 0.65rem; }
+  .crt-vents {
+    width: 150px;
+    height: 14px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, #8a8473 0 3px, transparent 3px 7px);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+    opacity: 0.7;
+  }
+  .crt-controls { display: flex; align-items: center; gap: 14px; }
+  .crt-knob {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #efeadd, #a7a08d 70%);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.2);
+  }
+  .crt-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5dffa6;
+    box-shadow: 0 0 4px #39ff88, 0 0 10px rgba(57,255,136,0.7), inset 0 -1px 1px rgba(0,0,0,0.3);
+  }
+  .crt-stand {
+    width: min(34vw, 340px);
+    height: min(4vh, 34px);
+    background: linear-gradient(to bottom, #8e8775, #b3ac99 40%, #9d9683);
+    clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+    filter: drop-shadow(0 18px 18px rgba(0,0,0,0.7));
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    47% { opacity: 1; }
+    48% { opacity: 0.86; }
+    49% { opacity: 1; }
+    76% { opacity: 0.95; }
+    77% { opacity: 1; }
+  }
+  @keyframes roll { to { transform: translateY(1100px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .crt-glass, .crt-glass::after { animation: none; }
+  }
+
+  /* curved glass: the whole picture is bent by an SVG displacement filter (built in JS) */
+  .warp {
     flex: 1;
+    min-width: 0;
+    display: flex;
+  }
+  .warp.on { filter: url(#crt-warp); }
+  /* shadow where the curved glass meets the bezel (path built in JS) */
+  .crt-edge { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; display: none; }
+  .crt-screen.curved .crt-edge { display: block; }
+  .crt-edge path { fill: none; stroke: #000; stroke-width: 14; opacity: 0.85; }
+  .crt-edge path.lip { stroke: rgba(255,255,255,0.10); stroke-width: 2; opacity: 1; }
+  .crt-knob { border: none; padding: 0; cursor: pointer; }
+  .crt-knob:focus-visible { outline: 2px solid #3a7; outline-offset: 2px; }
+
+  /* ================= SCREEN CONTENTS ================= */
+  .terminal-container {
+    position: relative;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    padding: 1.25rem 1.5rem;
     overflow-y: auto;
+    text-shadow: 0 0 2px rgba(0,255,127,0.85), 0 0 9px rgba(0,255,127,0.35);
+    animation: monitor-on 0.8s ease-out;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,255,127,0.5) transparent;
+  }
+
+  /* Window title bar (the page's <h1>) */
+  .title-bar {
+    position: sticky;
+    top: -1.25rem;
+    z-index: 2;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin: -1.25rem -1.5rem 0.75rem;
+    padding: 0.45rem 6rem 0.45rem 1.5rem;
+    background-color: #0a3a20;
+    border-bottom: 1px solid var(--phosphor);
+    box-shadow: 0 2px 10px rgba(0,255,127,0.15);
+    font-size: 0.85rem;
+    font-weight: normal;
+    letter-spacing: 1px;
+    text-transform: lowercase;
+  }
+  .title-name { font-weight: bold; text-shadow: 0 0 3px rgba(0,255,127,0.9), 0 0 12px rgba(0,255,127,0.5); }
+  .title-sub { opacity: 0.8; }
+
+  .terminal-content {
+    flex: 1;
+    min-height: 0;          /* output scrolls on its own; the menu stays put */
+    overflow-y: auto;
+    line-height: 1.25;
+    scroll-behavior: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,255,127,0.5) transparent;
   }
   .polaroid {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    width: 120px;
-    padding: 8px;
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    width: 104px;
+    padding: 7px;
     background: white;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
-    transform: rotate(3deg);
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+    transform: rotate(5deg);
     z-index: 1000;
   }
   .polaroid img {
@@ -77,371 +300,481 @@
   .tape-top-left { top: -10px; left: -10px; transform: rotate(-20deg); }
   .tape-bottom-right { bottom: -10px; right: -10px; transform: rotate(20deg); }
 
+  .photo-gutter { float: right; width: 0; height: 0; } /* sized in JS to the photo's overlap */
   .output-line { white-space: pre-wrap; margin: 0.25rem 0; }
   .prompt-line { display: flex; align-items: center; margin: 0.5rem 0; }
   .prompt { margin-right: 0.5rem; }
+  .input-wrap { position: relative; flex: 1; min-width: 0; }
   .input {
-    flex: 1;
+    display: block;
+    width: 100%;
+    padding: 0;
     outline: none;
     border: none;
     background: transparent;
-    color: #00ff7f;
+    color: var(--phosphor);
     font-family: monospace;
     font-size: 1rem;
-    caret-color: #00ff7f;
+    caret-color: transparent; /* the block .cursor is drawn instead */
+    text-shadow: inherit;
   }
-  .commands {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 1rem;
-    background-color: rgba(0,0,0,0.9);
-    border-top: 1px solid #00ff7f;
-    backdrop-filter: blur(10px);
-    max-width: 100%;
-    margin: 0 auto;
+  .caret-measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: pre;
+    font-family: monospace;
+    font-size: 1rem;
   }
-  .command-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .command-group-header {
-    color: #00ff7f;
-    font-weight: bold;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-    opacity: 0.8;
-  }
-  .command-group-buttons {
+  /* one-line function-key menu, like an old TUI */
+  .fkeys {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 0.35rem 1.1rem;
+    margin-top: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--phosphor);
   }
-  .command-btn {
-    display: inline-block;
-    border: 1px solid #00ff7f;
-    color: #00ff7f;
-    background: transparent;
-    padding: 4px 8px;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
+  .fkeys a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6ch;
+    padding: 1px 6px 1px 0;
+    color: var(--phosphor);
+    text-decoration: none;
     white-space: nowrap;
   }
-  .command-btn:hover {
-    background-color: #00ff7f;
-    color: #0a0a0a;
+  .fkeys kbd {
+    font-family: monospace;
+    font-size: 1em;
+    padding: 0 0.6ch;
+    background: var(--phosphor);
+    color: #021a0c;
+    text-shadow: none;
+    box-shadow: 0 0 6px rgba(0,255,127,0.5);
   }
-
-  /* Mobile responsive - single scrollable row */
-  @media (max-width: 600px) {
-    .commands {
-      flex-direction: row;
-      gap: 12px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 1rem;
-      position: relative;
-      /* Smooth scrolling */
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-    }
-    .command-group {
-      flex-direction: row;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .command-group-header {
-      display: none; /* Hide headers on mobile for space */
-    }
-    .command-group-buttons {
-      flex-wrap: nowrap;
-      gap: 8px;
-    }
-    .command-btn {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      flex-shrink: 0;
-    }
+  .fkeys a:hover, .fkeys a.active {
+    background: var(--phosphor);
+    color: #021a0c;
+    text-shadow: none;
+    box-shadow: 0 0 10px rgba(0,255,127,0.6);
   }
+  .fkeys a:hover kbd, .fkeys a.active kbd { background: #021a0c; color: var(--phosphor); box-shadow: none; }
+  .fkeys-hint { margin-left: auto; opacity: 0.5; font-size: 0.8rem; white-space: nowrap; }
   .terminal-link {
-    color: #00ff7f;
+    color: var(--phosphor);
     text-decoration: underline;
     cursor: pointer;
     transition: all 0.2s ease;
   }
   .terminal-link:hover {
     color: #0a0a0a;
-    background-color: #00ff7f;
+    background-color: var(--phosphor);
     text-decoration: none;
-    box-shadow: 0 0 0 2px #00ff7f, 0 0 8px #00ff7f;
+    text-shadow: none;
+    box-shadow: 0 0 0 2px var(--phosphor), 0 0 8px var(--phosphor);
   }
   .cursor {
     display: inline-block;
-    background-color: #00ff7f;
+    background-color: var(--phosphor);
+    box-shadow: 0 0 6px rgba(0,255,127,0.8);
     width: 8px;
     height: 1rem;
     margin-left: 2px;
     animation: blink 1s infinite;
   }
+  .input-wrap .cursor {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: 0;
+    font-family: monospace;
+    font-size: 1rem;
+    width: 1ch;
+    height: 1.15em;
+    transform: translateY(-50%);
+    pointer-events: none;
+    mix-blend-mode: difference; /* inverts the character underneath */
+  }
+  .input-wrap .cursor.idle {
+    background: transparent;
+    outline: 1px solid var(--phosphor);
+    outline-offset: -1px;
+    mix-blend-mode: normal;
+    animation: none;
+  }
   @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
   @keyframes monitor-on {
-    0% { transform: scale(1,0.001); opacity: 0; }
+    0% { transform: scale(1,0.001); opacity: 0; filter: brightness(3); }
     50% { transform: scale(1,0.1); opacity: 0.5; }
-    100% { transform: scale(1,1); opacity: 1; }
+    100% { transform: scale(1,1); opacity: 1; filter: none; }
   }
 
-  /* Mobile adjustments */
+  /* Mobile: thinner bezel, single scrollable row of commands */
   @media (max-width: 600px) {
-    .terminal-container { width: 95%; height: 85vh; padding: 1rem 1rem 2rem; }
-    .polaroid { top: 10px; right: 10px; width: 80px; padding: 6px; transform: rotate(5deg); }
-    .tape-top-left { top: -8px; left: -8px; width: 40px; height: 15px; }
-    .tape-bottom-right { bottom: -8px; right: -8px; width: 40px; height: 15px; }
-    .commands { max-width: 100%; }
-    .terminal-content { padding-top: 60px; }
+    body { justify-content: flex-start; padding-top: 14px; }
+    .crt { width: 96vw; height: calc(100svh - 28px); padding: 10px 10px 0; border-radius: 22px 22px 18px 18px; }
+    .crt-recess { border-width: 8px; border-radius: 18px; }
+    .crt-screen { border-radius: 14px / 18px; }
+    .crt-chin { height: 34px; padding: 0 12px; }
+    .crt-badge { font-size: 0.65rem; letter-spacing: 2px; }
+    .crt-badge small, .crt-vents, .crt-knob, .crt-stand { display: none; }
+    .terminal-container { padding: 0.75rem 0.75rem 1rem; }
+    .title-bar { top: -0.75rem; margin: -0.75rem -0.75rem 0.5rem; padding: 0.4rem 80px 0.4rem 0.75rem; font-size: 0.75rem; }
+    .polaroid { top: 3px; right: 4px; width: 62px; padding: 4px; transform: rotate(5deg); }
+    .tape-top-left { top: -7px; left: -8px; width: 32px; height: 12px; }
+    .tape-bottom-right { bottom: -7px; right: -8px; width: 32px; height: 12px; }
+    .terminal-content { padding-top: 4px; }
+    .fkeys { flex-wrap: nowrap; overflow-x: auto; gap: 0.9rem; padding-bottom: 2px; scrollbar-width: none; }
+    .fkeys-hint { display: none; }
   }
 
-  /* Hidden content section for easy editing */
-  .content-data {
-    display: none;
+  /* Page content: real HTML that crawlers (and no-JS visitors) read directly.
+     With JS on, it is hidden and the terminal types it out instead. */
+  .content-data { line-height: 1.5; }
+  .content-data section { margin-bottom: 1.75rem; }
+  .content-data h2 {
+    display: inline-block;
+    margin: 0 0 0.75rem;
+    padding: 0.1rem 0.5rem;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-top: 3px double var(--phosphor);
+    border-bottom: 3px double var(--phosphor);
   }
+  .content-data h3 { font-size: 1rem; margin: 0.9rem 0 0.2rem; }
+  .content-data p { margin: 0.25rem 0 0.6rem; }
+  .content-data ul { list-style: none; padding-left: 0; margin: 0.25rem 0; }
+  .content-data li::before { content: "- "; }
+  .content-data li ul { padding-left: 2ch; }
+  .content-data li li::before { content: "-> "; }
+  .content-data ul.plain li::before { content: none; }
+
+  /* WebGL shell (crt-shell.js): when it's running, it draws the case, bezel, badge, knobs and
+     glass edge, so the CSS versions of those step aside. Without WebGL2 none of this applies. */
+  .crt-shell { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+  html.gl .crt { background: transparent; box-shadow: none; }
+  /* shadow tucked inside the curved outline so its straight edges never show */
+  html.gl .crt::before {
+    content: "";
+    position: absolute;
+    inset: 7% 6% 4%;
+    border-radius: 60px;
+    z-index: -1;
+    box-shadow: 0 46px 90px 34px rgba(0,0,0,0.78), 0 0 160px 40px rgba(0,255,127,0.05);
+  }
+  /* Safari: the opening curves but the text stays flat, so keep text clear of the curved corners */
+  html.flat-text .terminal-container { padding-left: 2.4rem; padding-right: 2.4rem; }
+  html.flat-text .title-bar { margin-left: -2.4rem; margin-right: -2.4rem; padding-left: 2.4rem; padding-top: 0.95rem; }
+  html.gl .crt-recess { border-color: transparent !important; background: transparent !important; box-shadow: none; }
+  html.gl .crt-bevel, html.gl .crt-edge { display: none !important; }
+  html.gl .crt-badge, html.gl .crt-vents, html.gl .crt-led { visibility: hidden; }
+  html.gl .crt-knob { opacity: 0; }
+  html.gl .polaroid { top: 22px; right: 36px; }
+  @media (max-width: 600px) { html.gl .polaroid { top: 10px; right: 14px; } }
+  html.gl .crt-glass {
+    box-shadow: none;
+    background: repeating-linear-gradient(to bottom,
+      rgba(0,255,127,0.05) 0, rgba(0,255,127,0.05) 1px,
+      rgba(0,0,0,0.16) 1px, rgba(0,0,0,0.16) 2px,
+      transparent 2px, transparent 3px);
+  }
+
+  html.js .content-data { display: none; }
+  html:not(.js) .terminal-content,
+  html:not(.js) .fkeys,
+  html:not(.js) .term-only { display: none; }
 </style>
 </head>
 <body>
-  <div class="terminal-container scanlines">
+  <div class="crt">
     <div class="polaroid">
       <div class="tape-top-left"></div>
       <div class="tape-bottom-right"></div>
-      <img src="https://atmilios.com/profile.jpg" alt="profile picture" />
+      <img src="profile.jpg" alt="Aristides Milios" />
     </div>
+    <div class="crt-recess">
+    <svg class="crt-bevel" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="bev-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a49e8c"/><stop offset="1" stop-color="#6c6657"/></linearGradient>
+        <linearGradient id="bev-bottom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#bdb7a5"/><stop offset="1" stop-color="#eee9dd"/></linearGradient>
+        <linearGradient id="bev-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bbb4a1"/><stop offset="1" stop-color="#8e8876"/></linearGradient>
+        <linearGradient id="bev-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#c4bdaa"/><stop offset="1" stop-color="#9c9582"/></linearGradient>
+      </defs>
+      <path id="bev-wall-top" fill="url(#bev-top)" stroke="url(#bev-top)" />
+      <path id="bev-wall-right" fill="url(#bev-right)" stroke="url(#bev-right)" />
+      <path id="bev-wall-bottom" fill="url(#bev-bottom)" stroke="url(#bev-bottom)" />
+      <path id="bev-wall-left" fill="url(#bev-left)" stroke="url(#bev-left)" />
+      <path id="bev-rim" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+    </svg>
+    <div class="crt-screen">
+    <div class="warp">
+  <div class="terminal-container">
+    <h1 class="title-bar">
+      <span class="title-name">Aristides Milios</span>
+      <span class="title-sub">ML Ph.D. student @ Mila / Université de Montréal</span>
+    </h1>
+
+    <!-- CONTENT - Edit this section! Each <section> is one terminal command (data-cmd).
+         Write normal HTML: <h2> becomes the ===BANNER===, <h3> a bold line, <p> a paragraph,
+         <ul><li> a "- " item (a nested <ul> gives "->" sub-items; class="plain" drops the dash).
+         Elements with class="term-only" only show in the terminal, not the plain HTML page. -->
+    <main class="content-data">
+
+      <section id="intro" data-cmd="cat intro.txt">
+        <h2 data-banner="Welcome to the Terminal">About</h2>
+        <p>Hello! I'm <b>Aristides Milios</b>, a Ph.D. student in machine learning at <a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a> / <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a>, and welcome to my website!<span class="term-only"> Press <b>1</b>-<b>6</b> or use the menu below to look around, type <a href="#help" class="terminal-link" data-run="help">help</a> for more commands, or check out my contact info:</span></p>
+        <ul class="term-only">
+          <li>Email: aristides.milios [at] mila.quebec</li>
+          <li>LinkedIn: <a href="https://www.linkedin.com/in/aristidesmilios/" class="terminal-link" target="_blank">linkedin.com/in/aristidesmilios</a></li>
+          <li>GitHub: <a href="https://github.com/amilios" class="terminal-link" target="_blank">github.com/amilios</a></li>
+          <li>Google Scholar: <a href="https://scholar.google.com/citations?user=5sCPodgAAAAJ&amp;hl=en" class="terminal-link" target="_blank">Google Scholar Profile</a></li>
+        </ul>
+      </section>
+
+      <section id="about" data-cmd="cat bio.txt">
+        <h2>Biography</h2>
+        <p>I'm a machine learning researcher focusing on LLMs and hallucination reduction/uncertainty prediction/learning to abstain.</p>
+        <p>I co-founded a startup called <a href="https://bitness.io" class="terminal-link" target="_blank">Bitness.io</a> in high school, created a program for kids called <a href="https://voltaeffect.com/programs/hoist/" class="terminal-link" target="_blank">Hoist Halifax</a> to promote entrepreneurship, and led design thinking workshops at <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> as part of Stanford's <a href="https://dschool.stanford.edu/" class="terminal-link" target="_blank">d.school's</a> "<a href="https://universityinnovationfellows.org/" class="terminal-link" target="_blank">University Innovation Fellows</a>" program.</p>
+        <p>I've done research internships at <a href="https://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic</a> (Athens) and <a href="https://www.know-center.tugraz.at/en/" class="terminal-link" target="_blank">Know-Center</a> (Graz, Austria), as well as MITACS internships at <a href="https://www.servicenow.com/research/" class="terminal-link" target="_blank">ServiceNow Research</a> (former ElementAI) in Montreal, Canada.</p>
+        <p>I have a B.Comp.Sci from <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> (First Class Honours), an M.Sc. from <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a>/<a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a> under <a href="https://sivareddy.in/" class="terminal-link" target="_blank">Siva Reddy</a> and <a href="https://rizar.github.io/" class="terminal-link" target="_blank">Dzmitry Bahdanau</a>, and am currently working on a Ph.D. at <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a> under <a href="https://mila.quebec/en/directory/chris-pal" class="terminal-link" target="_blank">Chris Pal</a>.</p>
+      </section>
+
+      <section id="research" data-cmd="cat research.txt">
+        <h2>Research Focus</h2>
+        <p>My current research centers on improving the reliability and trustworthiness of large language models, particularly focusing on:</p>
+        <ul>
+          <li>Hallucination detection and reduction techniques</li>
+          <li>Uncertainty quantification in neural language models</li>
+          <li>Teaching LLMs to abstain when they are uncertain enough</li>
+        </ul>
+      </section>
+
+      <section id="papers" data-cmd="ls publications/">
+        <h2>Publications</h2>
+        <ul>
+          <li><a href="https://arxiv.org/abs/2611.09028" class="terminal-link" target="_blank">Scout Before You Route: Predicting Task Success and Token Count from a Small LLM Prefill</a> (arXiv 2026)</li>
+          <li><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=5sCPodgAAAAJ&amp;citation_for_view=5sCPodgAAAAJ:LkGwnXOMwfcC" class="terminal-link" target="_blank">Generative Floor Plan Design with LLMs via Reinforcement Learning with Verifiable Rewards</a> (Findings of ACL 2026)</li>
+          <li><a href="https://openreview.net/forum?id=SvKPfchVKX" class="terminal-link" target="_blank">LLMs can learn self-restraint through iterative self-reflection</a> (TMLR 2025)</li>
+          <li><a href="https://arxiv.org/abs/2309.10954" class="terminal-link" target="_blank">In-Context Learning for Text Classification with Many Labels</a> (GenBench Workshop at EMNLP 2023)</li>
+          <li><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=5sCPodgAAAAJ&amp;citation_for_view=5sCPodgAAAAJ:W7OEmFMy1HYC" class="terminal-link" target="_blank">ROSA: Random Orthogonal Subspace Adaptation</a> (2023)</li>
+          <li><a href="https://arxiv.org/abs/2211.14402" class="terminal-link" target="_blank">An Analysis of Social Biases Present in BERT Variants Across Multiple Languages</a> (TSRML Workshop at NeurIPS 2022)</li>
+          <li><a href="https://arxiv.org/abs/2112.07041" class="terminal-link" target="_blank">Survey of Generative Methods for Social Media Analysis</a> (ArXiv report)</li>
+          <li><a href="https://www.cmre.nato.int/msaw-2019-home/msaw2019-papers/" class="terminal-link" target="_blank">Monitoring Marine Protected Areas using Data Fusion and AI Techniques</a> (NATO CMRE 2019)</li>
+          <li><a href="https://ieeexplore.ieee.org/abstract/document/9011339" class="terminal-link" target="_blank">Automatic Fusion of Satellite Imagery and AIS data for Vessel Detection</a> (FUSION 2019)</li>
+        </ul>
+      </section>
+
+      <section id="timeline" data-cmd="cat timeline.txt">
+        <h2>Timeline</h2>
+        <ul class="plain">
+          <li>Summer 2018, Winter 2019: <a href="http://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic</a> internships (Athens)</li>
+          <li>Fall 2019: <a href="https://www.know-center.at/en/" class="terminal-link" target="_blank">Know-Center internship</a> (Austria)</li>
+          <li>August 2020: graduated B.Comp.Sci First Class Honours, <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a></li>
+          <li>September 2021: started M.Sc. at <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a>/<a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a>, co-supervision <a href="https://sivareddy.in/" class="terminal-link" target="_blank">Siva Reddy</a>/<a href="https://rizar.github.io/" class="terminal-link" target="_blank">Dzmitry Bahdanau</a></li>
+          <li>Spring 2024: graduated M.Sc.</li>
+          <li>September 2024: started Ph.D. at <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a></li>
+          <li>March 2025: started <a href="https://www.mitacs.ca/our-programs/accelerate/" class="terminal-link" target="_blank">MITACS Accelerate internship</a> at <a href="https://www.servicenow.com/research/" class="terminal-link" target="_blank">ServiceNow Research</a></li>
+        </ul>
+      </section>
+
+      <section id="experience" data-cmd="ls work/">
+        <h2>Work Experience</h2>
+        <ul>
+          <li><a href="https://nacocanada.com/" class="terminal-link" target="_blank">NACO Canada</a> - Contractor (Jan 2021 - Aug 2023)
+            <ul><li>Designed automation system for yearly investment reports</li></ul>
+          </li>
+          <li><a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie University</a> - Student Researcher (Winter 2021)
+            <ul>
+              <li>Healthcare time series clustering with Dr. Luis Torgo</li>
+              <li>NLP societal risks research with Dr. Stan Matwin</li>
+            </ul>
+          </li>
+        </ul>
+        <h3>Internships:</h3>
+        <ul>
+          <li><a href="https://www.know-center.tugraz.at/en/" class="terminal-link" target="_blank">Know-Center GmbH</a>, Graz, Austria (Fall 2019)
+            <ul><li>Active Learning for Recommender Systems, RNNs with Attention</li></ul>
+          </li>
+          <li><a href="https://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic Inc.</a>, Athens, Greece (Summer 2018, Winter 2019)
+            <ul><li>AIS data fusion with satellite imagery for maritime awareness</li></ul>
+          </li>
+        </ul>
+      </section>
+
+      <section id="teaching" data-cmd="ls teaching/">
+        <h2>Teaching Experience</h2>
+        <h3>Fall 2022, Spring 2024: Teaching Assistant at <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill University</a></h3>
+        <p>Montreal, Quebec, Canada</p>
+        <ul>
+          <li>Teaching Assistant for Dr. Siva Reddy for course COMP 599 "Natural Language Understanding with Deep Learning/Computational Semantics"</li>
+          <li>Designed an assignment from scratch on RNN/LSTM/BiLSTM networks - students implemented cells using basic PyTorch building blocks</li>
+        </ul>
+        <h3>Fall and Winter 2021: Teaching Assistant at <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie University</a></h3>
+        <p>Halifax, Nova Scotia, Canada</p>
+        <ul>
+          <li>CSCI 3162 Digital Media, with <a href="https://web.cs.dal.ca/~dirk/" class="terminal-link" target="_blank">Dr. Dirk Arnold</a> (Winter 2021)</li>
+          <li>CSCI 3141 Foundations of Data Science using R, with <a href="https://web.cs.dal.ca/~ltorgo/" class="terminal-link" target="_blank">Dr. Luis Torgo</a> (Fall 2020)</li>
+          <li>CSCI 2170 Server-side Scripting, with <a href="https://web.cs.dal.ca/~bmackay/" class="terminal-link" target="_blank">Dr. Bonnie MacKay</a> (Fall 2020)</li>
+          <li>CSCI 2141 Intro to Database Systems, with <a href="https://www.dal.ca/faculty/computerscience/faculty-staff/khurram-aziz.html" class="terminal-link" target="_blank">Dr. Khurram Aziz</a> (Fall 2020)</li>
+        </ul>
+      </section>
+
+      <section id="awards" data-cmd="ls awards/">
+        <h2>Awards &amp; Scholarships</h2>
+        <h3>Major Scholarships:</h3>
+        <ul>
+          <li><a href="https://nserc-crsng.canada.ca/en/funding-opportunity/canada-graduate-research-scholarship-doctoral-program/" class="terminal-link" target="_blank">NSERC CGS-D Scholarship</a> - $120,000 CAD</li>
+          <li><a href="https://frq.gouv.qc.ca/" class="terminal-link" target="_blank">FRQ Doctoral Scholarship</a> (Québec) - offered, declined (can't be held together with the NSERC CGS-D)</li>
+          <li><a href="https://ivado.ca/en/scholarships-and-grants/msc-excellence-scholarships/" class="terminal-link" target="_blank">IVADO M.Sc. Excellence Scholarship</a> - $40,000 CAD</li>
+          <li><a href="https://www.nserc-crsng.gc.ca/students-etudiants/pg-cs/cgsm-bescm_eng.asp" class="terminal-link" target="_blank">NSERC CGS-M Grant</a> - $17,500 CAD</li>
+          <li><a href="https://www.dal.ca/admissions/money_matters/scholarships_awards/schulich-leaders.html" class="terminal-link" target="_blank">Dalhousie Schulich Scholarship</a> - $41,900 CAD</li>
+        </ul>
+        <h3>Other Awards:</h3>
+        <ul>
+          <li>McGill Lorne Trottier Graduate Fellowship - $5,000 CAD</li>
+          <li><a href="https://www.mitacs.ca/en/programs/globalink/globalink-research-award" class="terminal-link" target="_blank">MITACS Globalink Grant</a> - $6,000 CAD</li>
+          <li>Dalhousie Bruce and Dorothy Rossetti Scholarship Silver - $1,750 CAD</li>
+        </ul>
+      </section>
+
+      <section id="leadership" data-cmd="ls leadership/">
+        <h2>Leadership</h2>
+        <h3>Academic Leadership:</h3>
+        <ul>
+          <li>Laboratory Representative, <a href="https://mila.quebec/en/prospective-students-postdocs/student-life-and-resources/lab-representatives" class="terminal-link" target="_blank">Mila</a> (2024-2025)</li>
+          <li>VP Communications, <a href="https://csgs.cs.mcgill.ca/" class="terminal-link" target="_blank">CS Graduate Society</a> (2022-2023)
+            <ul><li>Managed society communications, introduced Instagram channel</li></ul>
+          </li>
+          <li>VP Finance, <a href="https://csgs.cs.mcgill.ca/" class="terminal-link" target="_blank">CS Graduate Society</a> (2021-2022)
+            <ul><li>Architected website redesign, managed finances &amp; events</li></ul>
+          </li>
+        </ul>
+        <h3>Entrepreneurship:</h3>
+        <ul>
+          <li>Co-president, <a href="https://www.facebook.com/dalentsoc/" class="terminal-link" target="_blank">Dalhousie Entrepreneurship Society</a></li>
+          <li>Stanford d.school <a href="https://universityinnovationfellows.org/" class="terminal-link" target="_blank">University Innovation Fellow</a></li>
+          <li>Co-founder, <a href="https://voltaeffect.com/programs/hoist/" class="terminal-link" target="_blank">Hoist Halifax</a> (youth entrepreneurship program)</li>
+          <li><a href="https://www.shad.ca/" class="terminal-link" target="_blank">SHAD</a> Fellow</li>
+        </ul>
+      </section>
+
+      <section id="education" data-cmd="ls education/">
+        <h2>Education</h2>
+        <ul>
+          <li>Ph.D. in Computer Science, <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a> (4.3/4.3 GPA)</li>
+          <li>M.Sc. in Computer Science, <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a> (4.0/4.0 GPA)</li>
+          <li>B.Comp.Sci, <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> (4.13 GPA, First Class Honours)</li>
+        </ul>
+      </section>
+
+      <section id="contact" data-cmd="ls contact/">
+        <h2>Contact Information</h2>
+        <ul>
+          <li>Email: aristides.milios [at] mila.quebec</li>
+          <li>LinkedIn: <a href="https://www.linkedin.com/in/aristidesmilios/" class="terminal-link" target="_blank">linkedin.com/in/aristidesmilios</a></li>
+          <li>GitHub: <a href="https://github.com/amilios" class="terminal-link" target="_blank">github.com/amilios</a></li>
+          <li>Google Scholar: <a href="https://scholar.google.com/citations?user=5sCPodgAAAAJ&amp;hl=en" class="terminal-link" target="_blank">Google Scholar Profile</a></li>
+          <li>Resume: <a href="https://atmilios.com/resume.pdf" class="terminal-link" target="_blank">resume.pdf</a></li>
+        </ul>
+      </section>
+
+    </main>
 
     <div class="terminal-content">
+      <div class="photo-gutter" aria-hidden="true"></div>
       <div id="terminal-output" class="content-area" aria-live="polite" aria-label="Terminal output"></div>
       <div class="prompt-line">
         <span class="prompt">aristides@chris-lab:~$</span>
-        <span class="cursor"></span>
-        <input type="text" class="input" id="command-input" autofocus aria-label="Terminal command input" />
+        <span class="input-wrap">
+          <input type="text" class="input" id="command-input" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input" />
+          <span class="cursor" aria-hidden="true"></span>
+          <span class="caret-measure" aria-hidden="true"></span>
+        </span>
       </div>
     </div>
 
-    <div class="commands">
-      <div class="command-group">
-        <div class="command-group-header">FILES:</div>
-        <div class="command-group-buttons">
-          <button class="command-btn" data-command="cat bio.txt" aria-label="Show biography">cat bio.txt</button>
-          <button class="command-btn" data-command="cat research.txt" aria-label="Show research focus">cat research.txt</button>
-          <button class="command-btn" data-command="cat timeline.txt" aria-label="Show timeline">cat timeline.txt</button>
-        </div>
-      </div>
-      
-      <div class="command-group">
-        <div class="command-group-header">DIRECTORIES:</div>
-        <div class="command-group-buttons">
-          <button class="command-btn" data-command="ls publications/" aria-label="List publications">ls publications/</button>
-          <button class="command-btn" data-command="ls work/" aria-label="List work experience">ls work/</button>
-          <button class="command-btn" data-command="ls teaching/" aria-label="List teaching experience">ls teaching/</button>
-          <button class="command-btn" data-command="ls awards/" aria-label="List awards and scholarships">ls awards/</button>
-          <button class="command-btn" data-command="ls leadership/" aria-label="List leadership experience">ls leadership/</button>
-          <button class="command-btn" data-command="ls education/" aria-label="List education">ls education/</button>
-          <button class="command-btn" data-command="ls contact/" aria-label="Show contact information">ls contact/</button>
-        </div>
-      </div>
-      
-      <div class="command-group">
-        <div class="command-group-header">NETWORK:</div>
-        <div class="command-group-buttons">
-          <button class="command-btn" data-command="wget resume.pdf" aria-label="Download resume PDF">wget resume.pdf</button>
-        </div>
-      </div>
-    </div>
+    <nav class="fkeys" aria-label="Site sections">
+      <a href="#about" data-page="about"><kbd>1</kbd>about</a>
+      <a href="#papers" data-page="papers"><kbd>2</kbd>papers</a>
+      <a href="#experience" data-page="experience"><kbd>3</kbd>experience</a>
+      <a href="#awards" data-page="awards"><kbd>4</kbd>awards</a>
+      <a href="#contact" data-page="contact"><kbd>5</kbd>contact</a>
+      <a href="resume.pdf" data-page="cv"><kbd>6</kbd>cv</a>
+      <span class="fkeys-hint">tab: complete &middot; &uarr;&darr;: history</span>
+    </nav>
   </div>
-
-  <!-- CONTENT DATA - Edit this section easily! Each command's content is in its own div -->
-  <div class="content-data">
-    
-    <div id="cat-intro-txt">
-===========================
-  WELCOME TO THE TERMINAL
-===========================
-
-Hello! I'm <b>Aristides</b>, a Ph.D. student in machine learning, and welcome to my website! Click one of the commands below to get started, or check out my contact info:
-
-- Email: aristides.milios [at] mila.quebec
-- LinkedIn: <a href="https://www.linkedin.com/in/aristidesmilios/" class="terminal-link" target="_blank">linkedin.com/in/aristidesmilios</a>
-- GitHub: <a href="https://github.com/amilios" class="terminal-link" target="_blank">github.com/amilios</a>
-- Google Scholar: <a href="https://scholar.google.com/citations?user=5sCPodgAAAAJ&hl=en" class="terminal-link" target="_blank">Google Scholar Profile</a>
     </div>
-
-    <div id="cat-bio-txt">
-=============
-  BIOGRAPHY
-=============
-
-I'm a machine learning researcher focusing on LLMs and hallucination reduction/uncertainty prediction/learning to abstain.
-
-I co-founded a startup called <a href="https://bitness.io" class="terminal-link" target="_blank">Bitness.io</a> in high school, created a program for kids called <a href="https://voltaeffect.com/programs/hoist/" class="terminal-link" target="_blank">Hoist Halifax</a> to promote entrepreneurship, and led design thinking workshops at <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> as part of Stanford's <a href="https://dschool.stanford.edu/" class="terminal-link" target="_blank">d.school's</a> "<a href="https://universityinnovationfellows.org/" class="terminal-link" target="_blank">University Innovation Fellows</a>" program.
-
-I've done research internships at <a href="https://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic</a> (Athens) and <a href="https://www.know-center.tugraz.at/en/" class="terminal-link" target="_blank">Know-Center</a> (Graz, Austria), as well as MITACS internships at <a href="https://www.servicenow.com/research/" class="terminal-link" target="_blank">ServiceNow Research</a> (former ElementAI) in Montreal, Canada.
-
-I have a B.Comp.Sci from <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> (First Class Honours), an M.Sc. from <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a>/<a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a> under <a href="https://sivareddy.in/" class="terminal-link" target="_blank">Siva Reddy</a> and <a href="https://rizar.github.io/" class="terminal-link" target="_blank">Dzmitry Bahdanau</a>, and am currently working on a Ph.D. at <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a> under <a href="https://mila.quebec/en/directory/chris-pal" class="terminal-link" target="_blank">Chris Pal</a>.
+      <div class="crt-glass" aria-hidden="true"></div>
+      <svg class="crt-edge" aria-hidden="true" focusable="false">
+        <filter id="crt-edge-blur"><feGaussianBlur stdDeviation="5" /></filter>
+        <path id="crt-edge-shadow" filter="url(#crt-edge-blur)" />
+        <path id="crt-edge-lip" class="lip" />
+      </svg>
     </div>
-
-    <div id="cat-research-txt">
-==================
-  RESEARCH FOCUS
-==================
-
-My current research centers on improving the reliability and trustworthiness of large language models, particularly focusing on:
-- Hallucination detection and reduction techniques
-- Uncertainty quantification in neural language models
-- Teaching LLMs to abstain when they are uncertain enough
     </div>
-
-    <div id="ls-publications">
-================
-  PUBLICATIONS
-================
-
-- <a href="https://arxiv.org/abs/2405.13022" class="terminal-link" target="_blank">LLMs can learn self-restraint through iterative self-reflection</a> (ICLR 2024 Workshop)
-- <a href="https://arxiv.org/abs/2309.10954" class="terminal-link" target="_blank">In-Context Learning for Text Classification with Many Labels</a> (GenBench Workshop at EMNLP 2023)
-- <a href="https://arxiv.org/abs/2211.14402" class="terminal-link" target="_blank">An Analysis of Social Biases Present in BERT Variants Across Multiple Languages</a> (TSRML Workshop at NeurIPS 2022)
-- <a href="https://arxiv.org/abs/2112.07041" class="terminal-link" target="_blank">Survey of Generative Methods for Social Media Analysis</a> (ArXiv report)
-- <a href="https://www.cmre.nato.int/msaw-2019-home/msaw2019-papers/" class="terminal-link" target="_blank">Monitoring Marine Protected Areas using Data Fusion and AI Techniques</a> (NATO CMRE 2019)
-- <a href="https://ieeexplore.ieee.org/abstract/document/9011339" class="terminal-link" target="_blank">Automatic Fusion of Satellite Imagery and AIS data for Vessel Detection</a> (FUSION 2019)
+    <div class="crt-chin">
+      <span class="crt-badge" aria-hidden="true">ATM-750<small>MONOCHROME</small></span>
+      <span class="crt-vents" aria-hidden="true"></span>
+      <span class="crt-controls"><button class="crt-knob" id="geometry-knob" title="Screen curvature" aria-label="Toggle screen curvature" aria-pressed="true"></button><span class="crt-knob" aria-hidden="true"></span><span class="crt-led" aria-hidden="true"></span></span>
     </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="crt-warp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="crt-warp-map" preserveAspectRatio="none" result="map" />
+        <feDisplacementMap id="crt-warp-disp" in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
+        <feGaussianBlur id="crt-warp-soften" stdDeviation="0" />
+      </filter>
+    </svg>
+  </div>
+  <div class="crt-stand" aria-hidden="true"></div>
 
-    <div id="cat-timeline-txt">
-============
-  TIMELINE
-============
-
-Summer 2018, Winter 2019: <a href="http://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic</a> internships (Athens)
-Fall 2019: <a href="https://www.know-center.at/en/" class="terminal-link" target="_blank">Know-Center internship</a> (Austria)
-August 2020: graduated B.Comp.Sci First Class Honours, <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a>
-September 2021: started M.Sc. at <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a>/<a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a>, co-supervision <a href="https://sivareddy.in/" class="terminal-link" target="_blank">Siva Reddy</a>/<a href="https://rizar.github.io/" class="terminal-link" target="_blank">Dzmitry Bahdanau</a>
-Spring 2024: graduated M.Sc.
-September 2024: started Ph.D. at <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a>
-March 2025: started <a href="https://www.mitacs.ca/our-programs/accelerate/" class="terminal-link" target="_blank">MITACS Accelerate internship</a> at <a href="https://www.servicenow.com/research/" class="terminal-link" target="_blank">ServiceNow Research</a>
-    </div>
-
-    <div id="ls-work">
-===================
-  WORK EXPERIENCE
-===================
-
-- <a href="https://nacocanada.com/" class="terminal-link" target="_blank">NACO Canada</a> - Contractor (Jan 2021 - Aug 2023)
-  -> Designed automation system for yearly investment reports
-- <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie University</a> - Student Researcher (Winter 2021)
-  -> Healthcare time series clustering with Dr. Luis Torgo
-  -> NLP societal risks research with Dr. Stan Matwin
-
-<b>Internships:</b>
-- <a href="https://www.know-center.tugraz.at/en/" class="terminal-link" target="_blank">Know-Center GmbH</a>, Graz, Austria (Fall 2019)
-  -> Active Learning for Recommender Systems, RNNs with Attention
-- <a href="https://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic Inc.</a>, Athens, Greece (Summer 2018, Winter 2019)
-  -> AIS data fusion with satellite imagery for maritime awareness
-    </div>
-
-    <div id="ls-teaching">
-=======================
-  TEACHING EXPERIENCE
-=======================
-
-<b>Fall 2022, Spring 2024: Teaching Assistant at <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill University</a></b>
-Montreal, Quebec, Canada
-- Teaching Assistant for Dr. Siva Reddy for course COMP 599 "Natural Language Understanding with Deep Learning/Computational Semantics"
-- Designed an assignment from scratch on RNN/LSTM/BiLSTM networks - students implemented cells using basic PyTorch building blocks
-
-<b>Fall and Winter 2021: Teaching Assistant at <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie University</a></b>
-Halifax, Nova Scotia, Canada
-- CSCI 3162 Digital Media, with <a href="https://web.cs.dal.ca/~dirk/" class="terminal-link" target="_blank">Dr. Dirk Arnold</a> (Winter 2021)
-- CSCI 3141 Foundations of Data Science using R, with <a href="https://web.cs.dal.ca/~ltorgo/" class="terminal-link" target="_blank">Dr. Luis Torgo</a> (Fall 2020)
-- CSCI 2170 Server-side Scripting, with <a href="https://web.cs.dal.ca/~bmackay/" class="terminal-link" target="_blank">Dr. Bonnie MacKay</a> (Fall 2020)
-- CSCI 2141 Intro to Database Systems, with <a href="https://www.dal.ca/faculty/computerscience/faculty-staff/khurram-aziz.html" class="terminal-link" target="_blank">Dr. Khurram Aziz</a> (Fall 2020)
-    </div>
-
-    <div id="ls-awards">
-=========================
-  AWARDS & SCHOLARSHIPS
-=========================
-
-<b>Major Scholarships:</b>
-- <a href="https://nserc-crsng.canada.ca/en/funding-opportunity/canada-graduate-research-scholarship-doctoral-program/" class="terminal-link" target="_blank">NSERC CGS-D Scholarship</a> - $120,000 CAD
-- <a href="https://ivado.ca/en/scholarships-and-grants/msc-excellence-scholarships/" class="terminal-link" target="_blank">IVADO M.Sc. Excellence Scholarship</a> - $40,000 CAD
-- <a href="https://www.nserc-crsng.gc.ca/students-etudiants/pg-cs/cgsm-bescm_eng.asp" class="terminal-link" target="_blank">NSERC CGS-M Grant</a> - $17,500 CAD
-- <a href="https://www.dal.ca/admissions/money_matters/scholarships_awards/schulich-leaders.html" class="terminal-link" target="_blank">Dalhousie Schulich Scholarship</a> - $41,900 CAD
-
-<b>Other Awards:</b>
-- McGill Lorne Trottier Graduate Fellowship - $5,000 CAD
-- <a href="https://www.mitacs.ca/en/programs/globalink/globalink-research-award" class="terminal-link" target="_blank">MITACS Globalink Grant</a> - $6,000 CAD
-- Dalhousie Bruce and Dorothy Rossetti Scholarship Silver - $1,750 CAD
-    </div>
-
-    <div id="ls-leadership">
-==============
-  LEADERSHIP
-==============
-
-<b>Academic Leadership:</b>
-- Laboratory Representative, <a href="https://mila.quebec/en/prospective-students-postdocs/student-life-and-resources/lab-representatives" class="terminal-link" target="_blank">Mila</a> (2024-2025)
-- VP Communications, <a href="https://csgs.cs.mcgill.ca/" class="terminal-link" target="_blank">CS Graduate Society</a> (2022-2023)
-  -> Managed society communications, introduced Instagram channel
-- VP Finance, <a href="https://csgs.cs.mcgill.ca/" class="terminal-link" target="_blank">CS Graduate Society</a> (2021-2022)
-  -> Architected website redesign, managed finances & events
-
-<b>Entrepreneurship:</b>
-- Co-president, <a href="https://www.facebook.com/dalentsoc/" class="terminal-link" target="_blank">Dalhousie Entrepreneurship Society</a>
-- Stanford d.school <a href="https://universityinnovationfellows.org/" class="terminal-link" target="_blank">University Innovation Fellow</a>
-- Co-founder, <a href="https://voltaeffect.com/programs/hoist/" class="terminal-link" target="_blank">Hoist Halifax</a> (youth entrepreneurship program)
-- <a href="https://www.shad.ca/" class="terminal-link" target="_blank">SHAD</a> Fellow
-    </div>
-
-    <div id="ls-education">
-=============
-  EDUCATION
-=============
-- Ph.D. in Computer Science, <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">Université de Montréal</a> 4.3/4.3 GPA)
-- M.Sc. in Computer Science, <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a> (4.0/4.0 GPA)
-- B.Comp.Sci, <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> (4.13 GPA, First Class Honours)
-    </div>
-
-    <div id="ls-contact">
-=======================
-  CONTACT INFORMATION
-=======================
-
-- Email: aristides.milios [at] mila.quebec
-- LinkedIn: <a href="https://www.linkedin.com/in/aristidesmilios/" class="terminal-link" target="_blank">linkedin.com/in/aristidesmilios</a>
-- GitHub: <a href="https://github.com/amilios" class="terminal-link" target="_blank">github.com/amilios</a>
-- Google Scholar: <a href="https://scholar.google.com/citations?user=5sCPodgAAAAJ&hl=en" class="terminal-link" target="_blank">Google Scholar Profile</a>
-    </div>
-
-    <div id="wget-resume-pdf">
+  <!-- TERMINAL-ONLY OUTPUT: raw text shown as-is, never part of the page itself -->
+  <template data-cmd="wget resume.pdf">
 ==============
   RESUME PDF
 ==============
 
---2024-08-14 15:42:33--  https://atmilios.com/resume.pdf
+--2026-12-09 15:42:33--  https://atmilios.com/resume.pdf
 Resolving atmilios.com... 192.168.1.1
 Connecting to atmilios.com:443... connected.
 HTTP request sent, awaiting response... 200 OK
-Length: 245760 (240K) [application/pdf]
+Length: 129715 (127K) [application/pdf]
 Saving to: 'resume.pdf'
 
-resume.pdf      100%[=============>] 240K  1.2MB/s    in 0.2s
+resume.pdf      100%[=============>] 127K  1.2MB/s    in 0.1s
 
-2024-08-14 15:42:34 (1.2 MB/s) - 'resume.pdf' saved [245760/245760]
+2026-12-09 15:42:34 (1.2 MB/s) - 'resume.pdf' saved [129715/129715]
 
 <a href="https://atmilios.com/resume.pdf" class="terminal-link" target="_blank">Click here to open resume.pdf</a>
-    </div>
+  </template>
 
-    <div id="whoami">
+  <template data-cmd="help">
+Press 1-6, click the menu, or type a command:
+
+  <a href="#about" class="terminal-link" data-run="cat about.txt">cat about.txt</a>      bio, research focus, education
+  <a href="#papers" class="terminal-link" data-run="ls papers/">ls papers/</a>         publications
+  <a href="#experience" class="terminal-link" data-run="ls experience/">ls experience/</a>     work, teaching, timeline
+  <a href="#awards" class="terminal-link" data-run="ls awards/">ls awards/</a>         awards &amp; leadership
+  <a href="#contact" class="terminal-link" data-run="ls contact/">ls contact/</a>        contact info
+  <a href="#cv" class="terminal-link" data-run="wget resume.pdf">wget resume.pdf</a>    CV
+
+Also: <a href="#ls" class="terminal-link" data-run="ls">ls</a>, <a href="#whoami" class="terminal-link" data-run="whoami">whoami</a>, <a href="#ps" class="terminal-link" data-run="ps aux">ps aux</a>, clear
+Tab completes, up/down recalls history, any key or click skips typing.
+  </template>
+
+  <template data-cmd="ls">
+<a href="#about" class="terminal-link" data-run="cat about.txt">about.txt</a>  <a href="#intro" class="terminal-link" data-run="cat intro.txt">intro.txt</a>  <a href="#cv" class="terminal-link" data-run="wget resume.pdf">resume.pdf</a>
+<a href="#awards" class="terminal-link" data-run="ls awards/">awards/</a>  <a href="#contact" class="terminal-link" data-run="ls contact/">contact/</a>  <a href="#experience" class="terminal-link" data-run="ls experience/">experience/</a>  <a href="#papers" class="terminal-link" data-run="ls papers/">papers/</a>
+  </template>
+
+  <template data-cmd="whoami">
 An intrepid ML researcher who thinks LLMs should know when to say "I don't know" 🤖
 Currently teaching machines to be humble (with mixed results).
-    </div>
+  </template>
 
-    <div id="ps-aux">
+  <template data-cmd="ps aux">
 USER       PID  %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 aristides 1337  95.2  87.3 999999 42042 pts/0   R+   09:00  47:23 neural_network_training --epochs=∞
 aristides 1339   2.3   5.7  16384  2048 pts/2   S    14:15   1:42 paper_writing --deadline=yesterday
@@ -449,173 +782,473 @@ aristides 1340   0.0   0.1    512   256 pts/3   S    15:30   0:01 debugging_life
 aristides 1341  15.7  12.4  32768  4096 pts/4   R    16:00   8:15 procrastinating --mode=reddit
 aristides 1342   1.1   3.2   8192  1536 pts/5   S    16:45   0:22 impostor_syndrome --silent
 root      1343  99.9  99.9 ∞∞∞∞∞ ∞∞∞∞∞ ?       R    00:00 999:59 uncertainty_quantification
-    </div>
-
-  </div>
+  </template>
 
 <script>
 const outputEl = document.getElementById('terminal-output');
 const inputEl = document.getElementById('command-input');
-const commandButtons = document.querySelectorAll('.command-btn');
+const scroller = document.querySelector('.terminal-content');
+const promptLine = document.querySelector('.prompt-line');
+const promptText = document.querySelector('.prompt');
+const inputWrap = document.querySelector('.input-wrap');
+const PROMPT = 'aristides@chris-lab:~$ ';
+const finePointer = window.matchMedia('(pointer: fine)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const escapeHTML = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Get content from the hidden content-data section
-function getContentById(id) {
-  const element = document.getElementById(id);
-  return element ? element.innerHTML.trim() : null;
+// Inline HTML of an element (minus nested lists), on one line
+function inlineHTML(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('ul').forEach(u => u.remove());
+  return c.innerHTML.replace(/\s+/g, ' ').trim();
 }
 
-// Create responses object from the content data
-const responses = {
-  'cat intro.txt': getContentById('cat-intro-txt'),
-  'cat bio.txt': getContentById('cat-bio-txt'),
-  'cat research.txt': getContentById('cat-research-txt'),
-  'ls publications/': getContentById('ls-publications'),
-  'cat timeline.txt': getContentById('cat-timeline-txt'),
-  'ls work/': getContentById('ls-work'),
-  'ls teaching/': getContentById('ls-teaching'),
-  'ls awards/': getContentById('ls-awards'),
-  'ls leadership/': getContentById('ls-leadership'),
-  'ls education/': getContentById('ls-education'),
-  'ls contact/': getContentById('ls-contact'),
-  'wget resume.pdf': getContentById('wget-resume-pdf'),
-  'ps aux': getContentById('ps-aux'),
-  'whoami': getContentById('whoami')
-};
+// Turn a semantic <section> into the terminal's text format
+function toTerminal(section) {
+  let out = '', prev = null;
+  for (const node of section.children) {
+    const tag = node.tagName;
+    let text;
+    if (tag === 'H2') {
+      const t = (node.dataset.banner || node.textContent).trim().toUpperCase();
+      const bar = '='.repeat(t.length + 4);
+      text = `${bar}\n  ${t}\n${bar}`;
+    } else if (tag === 'H3') {
+      text = `<b>${inlineHTML(node)}</b>`;
+    } else if (tag === 'P') {
+      text = inlineHTML(node);
+    } else if (tag === 'UL') {
+      const bullet = node.classList.contains('plain') ? '' : '- ';
+      text = [...node.children].map(li => {
+        const sub = li.querySelector('ul');
+        const subs = sub ? [...sub.children].map(s => '\n  -> ' + inlineHTML(s)).join('') : '';
+        return bullet + inlineHTML(li) + subs;
+      }).join('\n');
+    } else continue;
+    if (prev) {
+      const blank = prev === 'H2' || tag === 'H3' ||
+                    (tag === 'P' && prev !== 'H3') || (tag === 'UL' && prev === 'UL');
+      out += blank ? '\n\n' : '\n';
+    }
+    out += text;
+    prev = tag;
+  }
+  return out;
+}
 
-function typeText(text, container, callback) {
-  // Split by lines and process each one
+// ---- Commands: one per <section>/<template>, plus the merged menu pages ----
+const base = {};
+document.querySelectorAll('section[data-cmd]').forEach(el => { base[el.dataset.cmd] = toTerminal(el); });
+document.querySelectorAll('template[data-cmd]').forEach(el => { base[el.dataset.cmd] = el.innerHTML.trim(); });
+
+const PAGES = [
+  { id: 'about',      key: '1', cmd: 'cat about.txt',   parts: ['cat bio.txt', 'cat research.txt', 'ls education/'] },
+  { id: 'papers',     key: '2', cmd: 'ls papers/',      parts: ['ls publications/'] },
+  { id: 'experience', key: '3', cmd: 'ls experience/',  parts: ['ls work/', 'ls teaching/', 'cat timeline.txt'] },
+  { id: 'awards',     key: '4', cmd: 'ls awards/',      parts: ['ls awards/', 'ls leadership/'] },
+  { id: 'contact',    key: '5', cmd: 'ls contact/',     parts: ['ls contact/'] },
+  { id: 'cv',         key: '6', cmd: 'wget resume.pdf', parts: ['wget resume.pdf'] },
+];
+const responses = { ...base };
+PAGES.forEach(p => { responses[p.cmd] = p.parts.map(c => base[c]).join('\n\n'); });
+const pageByCmd = cmd => PAGES.find(p => p.cmd === cmd);
+const pageById = id => PAGES.find(p => p.id === id);
+
+// ---- Typing (skippable) ----
+let skipping = false;   // when true, the rest of the current output appears instantly
+let busy = null;        // promise of the command currently running
+let anchorEl = null;    // current command's echo line: auto-scroll never pushes it off the top
+
+async function typeText(text, container) {
   const lines = text.split('\n');
-  let currentLineIndex = 0;
-  
   const typingCursor = document.createElement('span');
   typingCursor.className = 'cursor';
   typingCursor.style.marginLeft = '0px';
-  
-  function typeLine() {
-    if (currentLineIndex < lines.length) {
-      const line = lines[currentLineIndex];
-      let lineContainer = document.createElement('div');
-      lineContainer.style.display = 'inline';
-      container.appendChild(lineContainer);
+  for (let n = 0; n < lines.length; n++) {
+    const line = lines[n];
+    const lineEl = document.createElement('div');
+    lineEl.style.display = 'inline';
+    container.appendChild(lineEl);
+    if (!skipping) {
       container.appendChild(typingCursor);
-      
-      // Create a temporary div to extract plain text for typing
-      let tempDiv = document.createElement('div');
-      tempDiv.innerHTML = line;
-      const plainLine = tempDiv.textContent || tempDiv.innerText || line;
-      
-      let i = 0;
-      function typeChar() {
-        if (i < plainLine.length) {
-          // For plain text typing, just add character by character
-          lineContainer.textContent += plainLine.charAt(i);
-          i++;
-          setTimeout(typeChar, 1 + Math.random()*2);
-        } else {
-          // Once line is fully typed, replace with HTML version to render links
-          typingCursor.remove();
-          lineContainer.innerHTML = line;
-          
-          if (currentLineIndex < lines.length - 1) {
-            container.appendChild(document.createTextNode('\n'));
-          }
-          currentLineIndex++;
-          setTimeout(typeLine, 50);
-        }
+      const tmp = document.createElement('div');
+      tmp.innerHTML = line;
+      const plain = tmp.textContent;
+      for (let i = 0; i < plain.length && !skipping; i++) {
+        lineEl.textContent += plain.charAt(i);
+        followOutput();
+        await sleep(1 + Math.random() * 2);
       }
-      typeChar();
-    } else {
-      if (callback) callback();
+      typingCursor.remove();
     }
+    // line done: swap in the HTML version so links render
+    lineEl.innerHTML = line;
+    if (n < lines.length - 1) container.appendChild(document.createTextNode('\n'));
+    followOutput();
+    if (!skipping) await sleep(50);
   }
-  
-  typeLine();
 }
 
-function runCommand(cmd, skipClearVisual=false) {
-  const promptLine = document.querySelector('.prompt-line');
-  const inputField = document.getElementById('command-input');
-  const cursor = document.querySelector('.cursor');
-  const promptText = document.querySelector('.prompt');
-  
-  if (cmd === 'clear') {
-    if (!skipClearVisual) {
-      promptText.style.display = 'none';
-      cursor.style.display = 'none';
-      inputField.style.display = 'none';
-      const commandSpan = document.createElement('span');
-      commandSpan.textContent = 'aristides@chris-lab:~$ ';
-      promptLine.appendChild(commandSpan);
-      typeText(cmd, commandSpan, () => {
-        setTimeout(() => {
-          outputEl.innerHTML = '';
-          promptText.style.display = 'inline';
-          cursor.style.display = 'inline-block';
-          inputField.style.display = 'block';
-          inputField.value = '';
-          commandSpan.remove();
-        }, 200);
-      });
-    } else { outputEl.innerHTML = ''; }
-    return;
-  }
+function showPrompt(visible) {
+  promptText.style.display = visible ? 'inline' : 'none';
+  inputWrap.style.display = visible ? 'block' : 'none';
+}
 
-  promptText.style.display = 'none';
-  cursor.style.display = 'none';
-  inputField.style.display = 'none';
-  const commandSpan = document.createElement('span');
-  commandSpan.textContent = 'aristides@chris-lab:~$ ';
-  promptLine.appendChild(commandSpan);
-  
-  typeText(cmd, commandSpan, () => {
+async function runCommand(cmd, { clearFirst = false, echoInstantly = false } = {}) {
+  showPrompt(false);
+  const echo = document.createElement('span');
+  echo.textContent = PROMPT;
+  promptLine.appendChild(echo);
+  if (clearFirst) {
+    await typeText('clear', echo);
+    if (!skipping) await sleep(200);
+    outputEl.innerHTML = '';
+    echo.textContent = PROMPT;
+  }
+  if (echoInstantly) echo.textContent += cmd; else await typeText(cmd, echo);
+  echo.remove();
+
+  if (cmd === 'clear') {
+    outputEl.innerHTML = '';
+    anchorEl = null;
+  } else {
     const cmdLine = document.createElement('div');
     cmdLine.className = 'output-line';
-    cmdLine.textContent = `aristides@chris-lab:~$ ${cmd}`;
+    cmdLine.textContent = PROMPT + cmd;
     outputEl.appendChild(cmdLine);
-
-    const outLine = document.createElement('div');
-    outLine.className = 'output-line';
-    outputEl.appendChild(outLine);
-    commandSpan.remove();
-
-    if (responses[cmd]) {
-      typeText(responses[cmd], outLine, () => {
-        promptText.style.display = 'inline';
-        cursor.style.display = 'inline-block';
-        inputField.style.display = 'block';
-        inputField.value = '';
-      });
-    } else {
-      typeText(`command not found: ${cmd}`, outLine, () => {
-        promptText.style.display = 'inline';
-        cursor.style.display = 'inline-block';
-        inputField.style.display = 'block';
-        inputField.value = '';
-      });
-    }
-    outputEl.scrollTop = outputEl.scrollHeight;
-  });
+    anchorEl = cmdLine;
+    const out = document.createElement('div');
+    out.className = 'output-line';
+    outputEl.appendChild(out);
+    await typeText(responses[cmd] ?? `command not found: ${escapeHTML(cmd)}`, out);
+  }
+  showPrompt(true);
+  inputEl.value = '';
+  promptReady();
 }
 
-commandButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const cmd = btn.dataset.command;
-    if (cmd === 'clear') runCommand(cmd);
-    else {
-      runCommand('clear');
-      setTimeout(() => runCommand(cmd), 600);
-    }
-  });
+// Run a command; a new request finishes the current one instantly first
+let runId = 0;
+async function exec(cmd, opts) {
+  const id = ++runId;
+  if (busy) { skipping = true; await busy; }
+  if (id !== runId) return; // superseded by a newer request
+  skipping = false;
+  setActive(pageByCmd(cmd));
+  const p = runCommand(cmd, opts);
+  busy = p;
+  await p;
+  if (busy === p) busy = null;
+}
+
+// ---- Pages, menu and shareable #links ----
+function setActive(page) {
+  document.querySelectorAll('.fkeys a').forEach(a => a.classList.toggle('active', !!page && a.dataset.page === page.id));
+}
+function go(page, { push = true } = {}) {
+  if (push && location.hash !== '#' + page.id) history.pushState(null, '', '#' + page.id);
+  exec(page.cmd, { clearFirst: true });
+}
+document.querySelectorAll('.fkeys a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  go(pageById(a.dataset.page));
+}));
+window.addEventListener('popstate', () => {
+  const page = pageById(location.hash.slice(1));
+  if (page) go(page, { push: false });
+  else exec('cat intro.txt', { clearFirst: true });
+});
+// clickable commands inside output (ls, help, intro)
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-run]');
+  if (!link) return;
+  e.preventDefault();
+  const page = pageByCmd(link.dataset.run);
+  if (page) go(page); else exec(link.dataset.run, { clearFirst: true });
 });
 
+// ---- Scrolling: follow output a line at a time; stop once the command reaches the top ----
+const lineHeight = () => parseFloat(getComputedStyle(scroller).lineHeight) || 20;
+function followOutput() {
+  const bottom = scroller.scrollHeight - scroller.clientHeight;
+  let target = bottom;
+  if (anchorEl && anchorEl.isConnected) {
+    const top = anchorEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 4;
+    if (bottom > top) {
+      target = Math.max(0, top);
+      if (busy) skipping = true; // the screen is full: show the rest instantly
+    }
+  }
+  scroller.scrollTop = target;
+}
+let wheelAcc = 0;
+scroller.addEventListener('wheel', e => {
+  if (e.ctrlKey) return; // pinch / ctrl-zoom
+  e.preventDefault();
+  const lh = lineHeight();
+  wheelAcc += e.deltaMode === 1 ? e.deltaY * lh : e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY;
+  const lines = Math.trunc(wheelAcc / lh);
+  if (lines) { scroller.scrollTop += lines * lh; wheelAcc -= lines * lh; }
+}, { passive: false });
+
+// ---- Text flows around the photo where it covers the screen ----
+function layoutGutter() {
+  const g = document.querySelector('.photo-gutter');
+  const s = scroller.getBoundingClientRect();
+  const p = document.querySelector('.polaroid').getBoundingClientRect();
+  const w = s.right - p.left + 10, h = p.bottom - s.top + 6;
+  const on = w > 0 && h > 0;
+  g.style.width = (on ? w : 0) + 'px';
+  g.style.height = (on ? h : 0) + 'px';
+}
+document.querySelector('.terminal-container').addEventListener('animationend', layoutGutter);
+window.addEventListener('resize', layoutGutter);
+
+// ---- Curved CRT: one barrel lens over the whole monitor ----
+// Every point of the monitor (case, bezel, screen text) is shown displaced by the same
+// lens centred on the monitor, so the whole picture bows together like curved glass.
+// Each pixel shows what lies at  q + lens(q)  (pushed out toward the edges).
+const LENS = 0.07;   // curvature strength
+const crtEl = document.querySelector('.crt');
+let curvedOn = false;  // knob state
+let textWarp = false;  // screen text warped too (not in Safari, see below)
+window.CRT = { warp: () => (curvedOn ? LENS : 0) }; // read by crt-shell.js
+const warpEl = document.querySelector('.warp');
+// q in monitor coords (px from the monitor's top-left) -> displacement
+function lens(qx, qy) {
+  const W = crtEl.clientWidth, H = crtEl.clientHeight;
+  const u = qx / W * 2 - 1, v = qy / H * 2 - 1;
+  return [u * LENS * v * v * W / 2, v * LENS * u * u * H / 2];
+}
+const relToCrt = el => {
+  const a = el.getBoundingClientRect(), b = crtEl.getBoundingClientRect();
+  return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+};
+// Safari / iOS (WebKit) renders SVG displacement filters on HTML incorrectly (tiled, blurry),
+// so the text stays flat there; the WebGL shell is still curved.
+const isWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
+const warpSupported = CSS.supports('filter', 'url(#crt-warp)') && !isWebKit;
+function buildWarp() {
+  const r = relToCrt(warpEl), w = warpEl.offsetWidth, h = warpEl.offsetHeight;
+  if (!w || !h) return;
+  const N = 128, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
+  const scale = 2 * Math.max(LENS * crtEl.clientWidth / 2, LENS * crtEl.clientHeight / 2) + 2;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const [dx, dy] = lens(r.x + (i + 0.5) / N * w, r.y + (j + 0.5) / N * h);
+    const k = (j * N + i) * 4;
+    img.data[k] = Math.round(128 + dx / scale * 255);
+    img.data[k + 1] = Math.round(128 + dy / scale * 255);
+    img.data[k + 2] = 128;
+    img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const map = document.getElementById('crt-warp-map');
+  map.setAttribute('href', c.toDataURL());
+  map.setAttribute('x', 0); map.setAttribute('y', 0);
+  map.setAttribute('width', w); map.setAttribute('height', h);
+  document.getElementById('crt-warp-disp').setAttribute('scale', scale);
+  // the displacement moves whole pixels; on non-retina screens soften the stair-steps a touch
+  document.getElementById('crt-warp-soften').setAttribute('stdDeviation', window.devicePixelRatio >= 1.5 ? 0 : 0.45);
+}
+// The screen opening takes the warped picture's shape: trace the rounded screen
+// outline and move each point to where the warp displays it.
+function curveScreen() {
+  const screen = document.querySelector('.crt-screen');
+  const w = screen.clientWidth, h = screen.clientHeight;
+  const R = parseFloat(getComputedStyle(screen).borderTopLeftRadius) || 20;
+  const pts = [], arc = 12, edge = 48;
+  const corners = [[R, R, Math.PI], [w - R, R, 1.5 * Math.PI], [w - R, h - R, 0], [R, h - R, 0.5 * Math.PI]];
+  corners.forEach(([cx, cy, a0], k) => {
+    for (let i = 0; i <= arc; i++) { const a = a0 + Math.PI / 2 * i / arc; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+    const [nx, ny, na] = corners[(k + 1) % 4], end = [nx + R * Math.cos(na), ny + R * Math.sin(na)], start = pts[pts.length - 1];
+    for (let i = 1; i < edge; i++) pts.push([start[0] + (end[0] - start[0]) * i / edge, start[1] + (end[1] - start[1]) * i / edge]);
+  });
+  const o = relToCrt(screen);
+  const shown = pts.map(([lx, ly]) => { // solve P + lens(P) = L, in monitor coords
+    const X = lx + o.x, Y = ly + o.y;
+    let x = X, y = Y;
+    for (let k = 0; k < 12; k++) { const [dx, dy] = lens(x, y); x = X - dx; y = Y - dy; }
+    return [(x - o.x).toFixed(1), (y - o.y).toFixed(1)];
+  });
+  // bezel walls: split the shading exactly at the opening's corners (not at a fixed 45deg)
+  const recess = document.querySelector('.crt-recess');
+  const a = Math.atan2(recess.clientWidth, recess.clientHeight) * 180 / Math.PI;
+  recess.style.background = `conic-gradient(#857f6f 0deg ${a}deg, #aaa38f ${a}deg ${180 - a}deg, ` +
+    `#dcd6c6 ${180 - a}deg ${180 + a}deg, #a09985 ${180 + a}deg ${360 - a}deg, #857f6f ${360 - a}deg)`;
+  buildBevel(shown.map(([x, y]) => [+x, +y]));
+  screen.style.clipPath = `polygon(${shown.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
+  const d = 'M' + shown.map(([x, y]) => `${x} ${y}`).join('L') + 'Z';
+  document.getElementById('crt-edge-shadow').setAttribute('d', d);
+  document.getElementById('crt-edge-lip').setAttribute('d', d);
+}
+// Sloped bezel: four walls from the case's straight outer frame down to the curved
+// screen edge, each shaded along its slope (top in shadow, bottom catching light).
+function buildBevel(inner) {
+  const recess = document.querySelector('.crt-recess'), svg = recess.querySelector('.crt-bevel');
+  const cs = getComputedStyle(recess);
+  const bw = parseFloat(cs.borderTopWidth), W = recess.offsetWidth, H = recess.offsetHeight;
+  const R = parseFloat(cs.borderTopLeftRadius) || 0;
+  Object.assign(svg.style, { left: -bw + 'px', top: -bw + 'px', width: W + 'px', height: H + 'px', clipPath: `inset(0 round ${R}px)` });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pts = inner.map(([x, y]) => [x + bw, y + bw]);          // screen coords -> bezel coords
+  const cx = W / 2, cy = H / 2, a = Math.atan2(H, W);           // angle of the corner diagonals
+  const side = ([x, y]) => {
+    const t = Math.atan2(y - cy, x - cx);                       // -pi..pi, 0 = right, +y = down
+    if (t >= -Math.PI + a && t < -a) return 'top';
+    if (t >= -a && t < a) return 'right';
+    if (t >= a && t < Math.PI - a) return 'bottom';
+    return 'left';
+  };
+  const outer = { top: [[0, 0], [W, 0]], right: [[W, 0], [W, H]], bottom: [[W, H], [0, H]], left: [[0, H], [0, 0]] };
+  const n = pts.length;
+  for (const s of ['top', 'right', 'bottom', 'left']) {
+    // inner points on this side, extended by one neighbour each way so walls overlap (no hairline gaps)
+    const idx = pts.map((p, i) => side(p) === s ? i : -1).filter(i => i >= 0);
+    if (!idx.length) continue;
+    let start = idx[0], end = idx[idx.length - 1];
+    if (idx.length !== end - start + 1) { // wraps around the end of the list
+      const gap = idx.findIndex((v, k) => k && v !== idx[k - 1] + 1);
+      start = idx[gap]; end = idx[gap - 1];
+    }
+    const run = [];
+    for (let i = (start - 1 + n) % n; ; i = (i + 1) % n) { run.push(pts[i]); if (i === (end + 1) % n) break; }
+    const poly = [...outer[s], ...run.reverse()];
+    document.getElementById('bev-wall-' + s).setAttribute('d', 'M' + poly.map(p => p.join(' ')).join('L') + 'Z');
+  }
+  document.getElementById('bev-rim').setAttribute('d', 'M' + pts.map(p => p.join(' ')).join('L') + 'Z');
+}
+function setWarp(on) {
+  curvedOn = on;
+  textWarp = on && warpSupported;
+  const screen = document.querySelector('.crt-screen');
+  if (curvedOn) { if (textWarp) buildWarp(); curveScreen(); }
+  else screen.style.clipPath = '';
+  screen.classList.toggle('curved', curvedOn);
+  document.querySelector('.crt-recess').classList.toggle('sloped', curvedOn);
+  warpEl.classList.toggle('on', textWarp);
+  document.documentElement.classList.toggle('flat-text', curvedOn && !textWarp);
+  if (window.CRT.redraw) window.CRT.redraw();
+  document.getElementById('geometry-knob').setAttribute('aria-pressed', curvedOn);
+}
+// viewport point -> the layout point whose content is displayed there
+function unwarp(x, y) {
+  const b = crtEl.getBoundingClientRect();
+  const [dx, dy] = lens(x - b.left, y - b.top);
+  return [x + dx, y + dy];
+}
+// send clicks to what the visitor actually sees under the pointer
+warpEl.addEventListener('click', e => {
+  if (!textWarp || !e.isTrusted) return;
+  const [sx, sy] = unwarp(e.clientX, e.clientY);
+  const seen = document.elementFromPoint(sx, sy)?.closest('a, button, input');
+  const hit = e.target.closest('a, button, input');
+  if (seen === hit) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (seen === inputEl) inputEl.focus({ preventScroll: true });
+  else if (seen) seen.click();
+  else if (finePointer && !busy) inputEl.focus({ preventScroll: true });
+}, true);
+document.getElementById('geometry-knob').addEventListener('click', () => {
+  setWarp(!curvedOn);
+  try { localStorage.setItem('crt-warp', curvedOn ? '1' : '0'); } catch {}
+});
+window.addEventListener('resize', () => { if (curvedOn) setWarp(true); });
+
+// ---- Block cursor that follows the real caret ----
+const caretEl = document.querySelector('.input-wrap .cursor');
+const measureEl = document.querySelector('.caret-measure');
+function updateCaret() {
+  const pos = inputEl.selectionStart ?? inputEl.value.length;
+  measureEl.textContent = inputEl.value.slice(0, pos);
+  caretEl.style.left = (measureEl.offsetWidth - inputEl.scrollLeft) + 'px';
+  caretEl.classList.toggle('idle', document.activeElement !== inputEl);
+  // stay solid while typing, then resume blinking
+  caretEl.style.animation = 'none'; void caretEl.offsetWidth; caretEl.style.animation = '';
+}
+['input', 'keydown', 'keyup', 'click', 'focus', 'blur'].forEach(ev =>
+  inputEl.addEventListener(ev, () => requestAnimationFrame(updateCaret)));
+document.addEventListener('selectionchange', () => { if (document.activeElement === inputEl) updateCaret(); });
+
+// Prompt is back after a command: keep it focused on desktop (without yanking the scroll)
+function promptReady() {
+  followOutput();
+  if (finePointer) inputEl.focus({ preventScroll: true });
+  updateCaret();
+}
+// Clicking empty screen space focuses the prompt (desktop only, so phones don't pop the keyboard)
+scroller.addEventListener('click', e => {
+  if (finePointer && !busy && !e.target.closest('a') && !String(window.getSelection())) inputEl.focus({ preventScroll: true });
+});
+// Click/tap anywhere on the screen while typing: skip to the end
+document.querySelector('.crt-screen').addEventListener('pointerdown', e => {
+  if (busy && !e.target.closest('.fkeys a, [data-run]')) skipping = true;
+});
+
+// ---- Keyboard: 1-6 menu shortcuts, skip, history, tab completion ----
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const page = PAGES.find(p => p.key === e.key);
+  if (page && inputEl.value === '') { e.preventDefault(); go(page); return; }
+  if (busy && !['Shift', 'CapsLock', 'Tab'].includes(e.key)) { e.preventDefault(); skipping = true; }
+});
+
+const cmdHistory = [];
+let histIdx = 0;
+const allCommands = () => [...new Set([...Object.keys(responses), 'clear'])].sort();
+function complete() {
+  const v = inputEl.value;
+  if (!v) return;
+  const matches = allCommands().filter(c => c.startsWith(v));
+  if (!matches.length) return;
+  let pre = matches[0];
+  for (const m of matches) while (!m.startsWith(pre)) pre = pre.slice(0, -1);
+  if (pre.length > v.length) { inputEl.value = pre; return; }
+  if (matches.length > 1) { // ambiguous: list the options, like a shell
+    const echo = document.createElement('div');
+    echo.className = 'output-line';
+    echo.textContent = PROMPT + v;
+    const list = document.createElement('div');
+    list.className = 'output-line';
+    list.textContent = matches.join('   ');
+    outputEl.append(echo, list);
+    anchorEl = null;
+    followOutput();
+  }
+}
 inputEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && inputEl.value.trim() !== '') {
-    runCommand(inputEl.value.trim(), false);
+  if (e.key === 'Tab') { e.preventDefault(); complete(); }
+  else if (e.key === 'ArrowUp' && cmdHistory.length) {
+    e.preventDefault();
+    histIdx = Math.max(0, histIdx - 1);
+    inputEl.value = cmdHistory[histIdx];
+  } else if (e.key === 'ArrowDown' && cmdHistory.length) {
+    e.preventDefault();
+    histIdx = Math.min(cmdHistory.length, histIdx + 1);
+    inputEl.value = cmdHistory[histIdx] ?? '';
+  } else if (e.key === 'Enter' && inputEl.value.trim() !== '') {
+    const cmd = inputEl.value.trim();
+    cmdHistory.push(cmd);
+    histIdx = cmdHistory.length;
     inputEl.value = '';
+    const page = pageByCmd(cmd);
+    if (page && location.hash !== '#' + page.id) history.pushState(null, '', '#' + page.id);
+    exec(cmd, { echoInstantly: true });
   }
 });
 
-window.addEventListener('DOMContentLoaded', () => runCommand('cat intro.txt', false));
+// ---- Start: open the page in the URL (#papers etc.), else the intro ----
+window.addEventListener('DOMContentLoaded', () => {
+  let saved = null;
+  try { saved = localStorage.getItem('crt-warp'); } catch {}
+  setWarp(saved !== '0');
+  layoutGutter();
+  const page = pageById(location.hash.slice(1));
+  exec(page ? page.cmd : 'cat intro.txt');
+});
 </script>
+<script src="crt-shell.js"></script>
 </body>
 </html>
