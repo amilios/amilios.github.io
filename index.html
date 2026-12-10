@@ -667,8 +667,10 @@ const IN = new THREE.Vector3(SLOT.x, SLOT.y, FRONT - DL / 2 - 0.01);    // fully
 const setLed = on => { ledMat.emissive.set(on ? '#7dff3a' : '#000000'); ledMat.emissiveIntensity = on ? 2.5 : 0; ledMat.color.set(on ? '#9dff6a' : '#4a4536'); };
 const flapOpen = t => { flap.position.z = FRONT + 0.0006 - t * 0.003; flap.scale.y = 1 - t * 0.6; };
 
+// bezier control point that keeps the flight out in front of the case (so disks never pass through it)
+const approach = p => new THREE.Vector3(p.x, Math.max(p.y, PRE.y) + 0.12, Math.max(p.z, FRONT + DL / 2 + 0.07));
 async function flyToSlot(m, fromPos, fromYaw, fromRoll = 0) {
-  const lift = fromPos.clone().lerp(PRE, 0.45); lift.y = Math.max(fromPos.y, PRE.y) + 0.12;
+  const lift = approach(fromPos);
   await tween(700, t => {
     const k = ease.inOut(t);
     m.position.copy(bez(fromPos, lift, PRE, k));
@@ -696,7 +698,7 @@ async function eject() {
   await tween(380, t => { const k = ease.out(t); m.position.lerpVectors(IN, PRE, k); flapOpen(1 - k); });
   flapOpen(0);
   const { pos, yaw } = m.userData.home;
-  const lift = PRE.clone().lerp(pos, 0.55); lift.y = PRE.y + 0.12;
+  const lift = approach(pos);
   await tween(700, t => {
     const k = ease.inOut(t);
     m.position.copy(bez(PRE, lift, pos, k));
@@ -797,7 +799,7 @@ renderer.setAnimationLoop(now => {
 });
 
 idleScreen();
-window.__floppy = { slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
+window.__floppy = { diskBoxes: () => disks.map(m => ({ id: m.userData.d.id, box: new THREE.Box3().setFromObject(m) })), slow: k => { timeScale = k; }, view: () => view, insert: id => insert(disks.find(m => m.userData.d.id === id)), eject, state: () => ({ loaded: loaded?.userData.d.id || null, busy }) };
 const deep = disks.find(m => '#' + m.userData.d.id === location.hash);
 if (deep) setTimeout(() => insert(deep), 500);
 </script>
