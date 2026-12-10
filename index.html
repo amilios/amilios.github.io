@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aristides Milios — ML Ph.D. Student at Mila / Université de Montréal</title>
-<meta name="description" content="Aristides Milios is a machine learning Ph.D. student at Mila and Université de Montréal, supervised by Chris Pal. His research focuses on making large language models more reliable: hallucination reduction, uncertainty quantification, and learning to abstain." />
+<meta name="description" content="Aristides Milios is a machine learning Ph.D. student at Mila and Université de Montréal, supervised by Chris Pal. His research focuses on LLM agents, especially coding agents: their reliability and robustness on long-horizon tasks, and LLM self-knowledge (meta-knowledge): knowing what they know, and when to abstain." />
 <meta name="author" content="Aristides Milios" />
 <link rel="canonical" href="https://atmilios.com/" />
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
@@ -13,7 +13,7 @@
 
 <meta property="og:type" content="profile" />
 <meta property="og:title" content="Aristides Milios — ML Ph.D. Student at Mila / Université de Montréal" />
-<meta property="og:description" content="Machine learning researcher working on reliable LLMs: hallucination reduction, uncertainty quantification, and learning to abstain." />
+<meta property="og:description" content="Machine learning researcher working on LLM agents (especially coding agents), reliability on long-horizon tasks, and LLM self-knowledge: knowing when to abstain." />
 <meta property="og:url" content="https://atmilios.com/" />
 <meta property="og:image" content="https://atmilios.com/profile.jpg" />
 <meta property="profile:first_name" content="Aristides" />
@@ -28,7 +28,7 @@
   "url": "https://atmilios.com/",
   "image": "https://atmilios.com/profile.jpg",
   "jobTitle": "Ph.D. Student in Computer Science",
-  "description": "Machine learning researcher working on reliable large language models: hallucination reduction, uncertainty quantification, and learning to abstain.",
+  "description": "Machine learning researcher working on LLM agents, especially LLM coding agents: their reliability and robustness on long-horizon tasks, and LLM self-knowledge (meta-knowledge): knowing what they know, and when to abstain.",
   "affiliation": [
     { "@type": "ResearchOrganization", "name": "Mila - Quebec AI Institute", "url": "https://mila.quebec/en/" },
     { "@type": "CollegeOrUniversity", "name": "Université de Montréal", "url": "https://www.umontreal.ca/" }
@@ -37,11 +37,14 @@
     { "@type": "CollegeOrUniversity", "name": "McGill University", "url": "https://www.mcgill.ca/" },
     { "@type": "CollegeOrUniversity", "name": "Dalhousie University", "url": "https://www.dal.ca/" }
   ],
-  "knowsAbout": ["Machine learning", "Large language models", "Hallucination detection", "Uncertainty quantification", "LLM abstention", "Natural language processing"],
+  "knowsAbout": ["Machine learning", "Large language models", "LLM agents", "LLM coding agents", "Long-horizon tasks", "Reliability and robustness of LLMs", "LLM self-knowledge", "Meta-knowledge", "LLM routing", "Hallucination detection", "Uncertainty quantification", "LLM abstention", "Natural language processing"],
   "sameAs": [
     "https://scholar.google.com/citations?user=5sCPodgAAAAJ",
     "https://github.com/amilios",
-    "https://www.linkedin.com/in/aristidesmilios/"
+    "https://www.linkedin.com/in/aristidesmilios/",
+    "https://openreview.net/profile?id=~Aristides_Milios1",
+    "https://www.semanticscholar.org/author/Aristides-Milios/1516303035",
+    "https://dblp.org/pid/260/6061.html"
   ]
 }
 </script>
@@ -133,8 +136,8 @@
 <div class="backdrop" id="backdrop"></div>
 <div class="screen" id="screen" aria-live="polite"></div>
 <div class="bar" id="bar"><span id="bar-label"></span><button id="bar-eject">⏏ eject</button></div>
-<div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc ejects · <a href="terminal.html" style="color:inherit">terminal version</a></div>
-<button class="ui sound" id="sound" aria-pressed="false">♪ sound: off</button>
+<div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc ejects</div>
+<button class="ui sound" id="sound" aria-pressed="true">♪ sound: on</button>
 
 <main class="content-data">
       <h1>Aristides Milios — ML Ph.D. student, Mila / Université de Montréal</h1>
@@ -147,12 +150,15 @@
           <li>LinkedIn: <a href="https://www.linkedin.com/in/aristidesmilios/" class="terminal-link" target="_blank">linkedin.com/in/aristidesmilios</a></li>
           <li>GitHub: <a href="https://github.com/amilios" class="terminal-link" target="_blank">github.com/amilios</a></li>
           <li>Google Scholar: <a href="https://scholar.google.com/citations?user=5sCPodgAAAAJ&amp;hl=en" class="terminal-link" target="_blank">Google Scholar Profile</a></li>
+          <li>OpenReview: <a href="https://openreview.net/profile?id=~Aristides_Milios1" class="terminal-link" target="_blank">~Aristides_Milios1</a></li>
+          <li>Semantic Scholar: <a href="https://www.semanticscholar.org/author/Aristides-Milios/1516303035" class="terminal-link" target="_blank">Aristides Milios</a></li>
+          <li>DBLP: <a href="https://dblp.org/pid/260/6061.html" class="terminal-link" target="_blank">260/6061</a></li>
         </ul>
       </section>
 
       <section id="about" data-cmd="cat bio.txt">
         <h2>Biography</h2>
-        <p>I'm a machine learning researcher focusing on LLMs and hallucination reduction/uncertainty prediction/learning to abstain.</p>
+        <p>I'm a machine learning researcher working on LLM agents, especially LLM coding agents: making them reliable and robust over long-horizon tasks, and giving models self-knowledge, so they know what they know and when to abstain.</p>
         <p>I co-founded a startup called <a href="https://bitness.io" class="terminal-link" target="_blank">Bitness.io</a> in high school, created a program for kids called <a href="https://voltaeffect.com/programs/hoist/" class="terminal-link" target="_blank">Hoist Halifax</a> to promote entrepreneurship, and led design thinking workshops at <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> as part of Stanford's <a href="https://dschool.stanford.edu/" class="terminal-link" target="_blank">d.school's</a> "<a href="https://universityinnovationfellows.org/" class="terminal-link" target="_blank">University Innovation Fellows</a>" program.</p>
         <p>I've done research internships at <a href="https://www.marinetraffic.com/" class="terminal-link" target="_blank">MarineTraffic</a> (Athens) and <a href="https://www.know-center.tugraz.at/en/" class="terminal-link" target="_blank">Know-Center</a> (Graz, Austria), as well as MITACS internships at <a href="https://www.servicenow.com/research/" class="terminal-link" target="_blank">ServiceNow Research</a> (former ElementAI) in Montreal, Canada.</p>
         <p>I have a B.Comp.Sci from <a href="https://www.dal.ca/" class="terminal-link" target="_blank">Dalhousie</a> (First Class Honours), an M.Sc. from <a href="https://www.mcgill.ca/" class="terminal-link" target="_blank">McGill</a>/<a href="https://mila.quebec/en/" class="terminal-link" target="_blank">Mila</a> under <a href="https://sivareddy.in/" class="terminal-link" target="_blank">Siva Reddy</a> and <a href="https://rizar.github.io/" class="terminal-link" target="_blank">Dzmitry Bahdanau</a>, and am currently working on a Ph.D. at <a href="https://www.umontreal.ca/" class="terminal-link" target="_blank">Université de Montréal</a> under <a href="https://mila.quebec/en/directory/chris-pal" class="terminal-link" target="_blank">Chris Pal</a>.</p>
@@ -160,12 +166,14 @@
 
       <section id="research" data-cmd="cat research.txt">
         <h2>Research Focus</h2>
-        <p>My current research centers on improving the reliability and trustworthiness of large language models, particularly focusing on:</p>
+        <p>My research is on LLM agents, especially LLM coding agents, and on LLM reliability more broadly:</p>
         <ul>
-          <li>Hallucination detection and reduction techniques</li>
-          <li>Uncertainty quantification in neural language models</li>
-          <li>Teaching LLMs to abstain when they are uncertain enough</li>
+          <li>Reliability and robustness of agents on long-horizon tasks</li>
+          <li>LLM self-knowledge and meta-knowledge: models knowing what they know, and whether they will succeed</li>
+          <li>Knowing when to abstain: teaching LLMs to hold back when they are uncertain</li>
+          <li>Routing: predicting a model's success and cost before running it, to pick the right model for each task</li>
         </ul>
+        <p>Earlier work also covered hallucination reduction and uncertainty quantification.</p>
       </section>
 
       <section id="papers" data-cmd="ls publications/">
@@ -604,12 +612,25 @@ function goView(name, ms = 800) {
 
 const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
 
-// ---------------- sound (synthesised, off by default) ----------------
-let ac = null, soundOn = false;
-document.getElementById('sound').addEventListener('click', e => {
-  soundOn = !soundOn; e.currentTarget.textContent = '♪ sound: ' + (soundOn ? 'on' : 'off');
-  if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+// ---------------- sound (synthesised) ----------------
+// on by default (remembered if turned off). Browsers only allow audio after the visitor's first
+// click / tap / key, so nothing ever plays on arrival; the drive sounds follow the visitor's own actions.
+let ac = null, soundOn = true;
+try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
+const soundBtn = document.getElementById('sound');
+const showSound = () => { soundBtn.textContent = '♪ sound: ' + (soundOn ? 'on' : 'off'); soundBtn.setAttribute('aria-pressed', String(soundOn)); };
+function unlockAudio() {
+  if (!soundOn) return;
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+}
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, unlockAudio, { capture: true });
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn; showSound();
+  try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
+  unlockAudio();
 });
+showSound();
 function noise(t0, dur, freq, gain, q = 1) {
   const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
