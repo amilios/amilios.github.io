@@ -338,9 +338,14 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem 1.1rem;
-    margin-top: 0.5rem;
-    padding-top: 0.6rem;
+    /* solid bar, stretched to the screen's edges, drawn above the scrolling text */
+    position: relative;
+    z-index: 3;
+    margin: 0 -1.5rem -1.25rem;
+    padding: 0.6rem 1.5rem 1.25rem;
+    background-color: #03100a;
     border-top: 1px solid var(--phosphor);
+    box-shadow: 0 -2px 10px rgba(0,255,127,0.12);
   }
   .fkeys a {
     display: inline-flex;
@@ -433,7 +438,7 @@
     .tape-bottom-right { bottom: -7px; right: -8px; width: 32px; height: 12px; }
     .terminal-content { padding-top: 4px; }
     html.js .terminal-content { padding-top: 0; margin-top: 4px; }
-    .fkeys { flex-wrap: nowrap; overflow-x: auto; gap: 0.9rem; padding-bottom: 2px; scrollbar-width: none; }
+    .fkeys { flex-wrap: nowrap; overflow-x: auto; gap: 0.9rem; margin: 0 -0.75rem -1rem; padding: 0.6rem 0.75rem 1rem; scrollbar-width: none; }
     .fkeys-hint { display: none; }
   }
 
