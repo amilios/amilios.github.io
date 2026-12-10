@@ -136,8 +136,8 @@
 <div class="backdrop" id="backdrop"></div>
 <div class="screen" id="screen" aria-live="polite"></div>
 <div class="bar" id="bar"><span id="bar-label"></span><button id="bar-eject">⏏ eject</button></div>
-<div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc ejects</div>
-<button class="ui sound" id="sound" aria-pressed="true">♪ sound: on</button>
+<div class="ui help">drag a disk into the drive · or tap one · 1–6 · esc to eject</div>
+<button class="ui sound" id="sound" aria-pressed="false">♪ sound: off</button>
 
 <main class="content-data">
       <h1>Aristides Milios — ML Ph.D. student, Mila / Université de Montréal</h1>
@@ -613,10 +613,10 @@ function goView(name, ms = 800) {
 const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
 
 // ---------------- sound (synthesised) ----------------
-// on by default (remembered if turned off). Browsers only allow audio after the visitor's first
-// click / tap / key, so nothing ever plays on arrival; the drive sounds follow the visitor's own actions.
-let ac = null, soundOn = true;
-try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
+// off by default; if a visitor turns it on, that choice is remembered. Browsers only allow audio after
+// the visitor's first click / tap / key, so nothing ever plays on arrival.
+let ac = null, soundOn = false;
+try { soundOn = localStorage.getItem('sound') === 'on'; } catch {}
 const soundBtn = document.getElementById('sound');
 const showSound = () => { soundBtn.textContent = '♪ sound: ' + (soundOn ? 'on' : 'off'); soundBtn.setAttribute('aria-pressed', String(soundOn)); };
 function unlockAudio() {
